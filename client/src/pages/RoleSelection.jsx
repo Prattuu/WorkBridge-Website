@@ -1,11 +1,11 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { usePlatform } from '../context/PlatformContext';
 import { useLanguage } from '../context/LanguageContext';
-import { Building2, Users, ArrowRight, ShieldCheck, Coins, CheckCircle2, MapPin } from 'lucide-react';
+import { Building2, Users, ArrowRight, ShieldCheck, Coins, CheckCircle2, Lock } from 'lucide-react';
 
 export const RoleSelection = () => {
-  const { role, switchRole } = useAuth();
+  const { role, switchRole } = usePlatform();
   const { t } = useLanguage();
   const navigate = useNavigate();
 
@@ -13,6 +13,8 @@ export const RoleSelection = () => {
     switchRole(selectedRole);
     if (selectedRole === 'employer') {
       navigate('/employer');
+    } else if (selectedRole === 'admin') {
+      navigate('/admin');
     } else {
       navigate('/worker');
     }
@@ -33,107 +35,126 @@ export const RoleSelection = () => {
         </p>
       </div>
 
-      <div className="max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 gap-8">
-        {/* Employer Card */}
+      <div className="max-w-4xl w-full grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Worker Card */}
         <div
-          onClick={() => handleSelect('employer')}
-          className={`cursor-pointer bg-white rounded-3xl p-8 border-2 transition-all duration-300 transform hover:-translate-y-1 shadow-sm hover:shadow-xl flex flex-col justify-between ${
-            role === 'employer' ? 'border-navy-800 ring-4 ring-navy-800/10' : 'border-slate-200 hover:border-slate-300'
+          onClick={() => handleSelect('worker')}
+          className={`cursor-pointer bg-white rounded-3xl p-6 border-2 transition-all duration-300 transform hover:-translate-y-1 shadow-sm hover:shadow-xl flex flex-col justify-between ${
+            role === 'worker' ? 'border-emerald-600 ring-4 ring-emerald-600/10' : 'border-slate-200 hover:border-slate-300'
           }`}
         >
           <div className="space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-navy-800 text-white flex items-center justify-center shadow-md">
-              <Building2 className="w-7 h-7" />
+            <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md font-bold text-lg">
+              <Users className="w-6 h-6" />
             </div>
 
             <div>
-              <div className="flex items-center justify-between">
-                <h3 className="text-2xl font-black text-slate-900">Employer Portal</h3>
-                {role === 'employer' && (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-800 uppercase">
-                    Current Active
-                  </span>
-                )}
-              </div>
+              <h3 className="text-xl font-black text-slate-900">Worker Portal</h3>
               <p className="text-xs text-slate-500 mt-1">
-                For Local Businesses, Warehouses, Retailers & Homeowners.
+                For hourly informal and semi-skilled gig partners within 5 km.
               </p>
             </div>
 
-            <ul className="space-y-2.5 text-xs text-slate-600 pt-2 border-t border-slate-100">
+            <ul className="space-y-2 text-xs text-slate-600 pt-2 border-t border-slate-100">
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Post on-demand shifts within a 5 km geo-fence</span>
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span>25 curated job roles sorted by walking distance</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Fund Single-Token Escrow in "Created" state</span>
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span>Mock OCR & 30-sec video pitch NLP card</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Review AI verification & 30-sec video pitch scores</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Validate worker punch-in via dynamic QR token</span>
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span>Instant UPI release upon shift punch-out</span>
               </li>
             </ul>
           </div>
 
-          <button className="mt-8 w-full py-3 px-6 rounded-xl bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+          <button className="mt-6 w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+            <span>Enter as Worker</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Employer Card */}
+        <div
+          onClick={() => handleSelect('employer')}
+          className={`cursor-pointer bg-white rounded-3xl p-6 border-2 transition-all duration-300 transform hover:-translate-y-1 shadow-sm hover:shadow-xl flex flex-col justify-between ${
+            role === 'employer' ? 'border-blue-700 ring-4 ring-blue-700/10' : 'border-slate-200 hover:border-slate-300'
+          }`}
+        >
+          <div className="space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-[#1E3A8A] text-white flex items-center justify-center shadow-md font-bold text-lg">
+              <Building2 className="w-6 h-6" />
+            </div>
+
+            <div>
+              <h3 className="text-xl font-black text-slate-900">Employer Portal</h3>
+              <p className="text-xs text-slate-500 mt-1">
+                For local businesses, warehouses, cafes, retailers, and housing societies.
+              </p>
+            </div>
+
+            <ul className="space-y-2 text-xs text-slate-600 pt-2 border-t border-slate-100">
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                <span>Post on-demand shifts with +₹10 to +₹200 tip tiers</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                <span>Dynamic QR strictly locked until escrow funded</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                <span>Review AI skill badges and 30s video pitches</span>
+              </li>
+            </ul>
+          </div>
+
+          <button className="mt-6 w-full py-2.5 px-4 rounded-xl bg-[#1E3A8A] hover:bg-blue-900 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
             <span>Enter as Employer</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Worker Card */}
+        {/* Admin Card */}
         <div
-          onClick={() => handleSelect('worker')}
-          className={`cursor-pointer bg-white rounded-3xl p-8 border-2 transition-all duration-300 transform hover:-translate-y-1 shadow-sm hover:shadow-xl flex flex-col justify-between ${
-            role === 'worker' ? 'border-emerald-600 ring-4 ring-emerald-600/10' : 'border-slate-200 hover:border-slate-300'
+          onClick={() => handleSelect('admin')}
+          className={`cursor-pointer bg-white rounded-3xl p-6 border-2 transition-all duration-300 transform hover:-translate-y-1 shadow-sm hover:shadow-xl flex flex-col justify-between ${
+            role === 'admin' ? 'border-amber-500 ring-4 ring-amber-500/10' : 'border-slate-200 hover:border-slate-300'
           }`}
         >
           <div className="space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md">
-              <Users className="w-7 h-7" />
+            <div className="w-12 h-12 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center shadow-md font-bold text-lg">
+              <Lock className="w-6 h-6" />
             </div>
 
             <div>
-              <div className="flex items-center justify-between">
-                <h3 className="text-2xl font-black text-slate-900">Worker Portal</h3>
-                {role === 'worker' && (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 uppercase">
-                    Current Active
-                  </span>
-                )}
-              </div>
+              <h3 className="text-xl font-black text-slate-900">Operations Admin</h3>
               <p className="text-xs text-slate-500 mt-1">
-                For Hourly Informal & Semi-Skilled Gig Partners.
+                For WorkBridge Founder (CEO) and 5 specialized staff members.
               </p>
             </div>
 
-            <ul className="space-y-2.5 text-xs text-slate-600 pt-2 border-t border-slate-100">
+            <ul className="space-y-2 text-xs text-slate-600 pt-2 border-t border-slate-100">
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Browse nearby open gigs sorted by exact walking distance</span>
+                <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <span>Live platform telemetry & revenue tracking</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Automated KYC: Mock OCR & 30-sec pitch NLP verification</span>
+                <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <span>KYC queue: Approve/Reject with audit notes</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Punch in with Dynamic QR to lock escrow (HELD state)</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Instant automated UPI payout upon punch-out (RELEASED)</span>
+                <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <span>5 km demand heatmap & dispute mediation</span>
               </li>
             </ul>
           </div>
 
-          <button className="mt-8 w-full py-3 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
-            <span>Enter as Gig Partner</span>
+          <button className="mt-6 w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs flex items-center justify-center gap-2 transition">
+            <span>Enter as Operations Admin</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

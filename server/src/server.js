@@ -1,11 +1,20 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
 import authRoutes from './routes/authRoutes.js';
 import gigRoutes from './routes/gigRoutes.js';
 import escrowRoutes from './routes/escrowRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
+import { db } from './config/db.js';
 
 dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const clientDist = path.join(__dirname, '../../client/dist');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -29,6 +38,28 @@ app.use((req, res, next) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/gigs', gigRoutes);
 app.use('/api/escrow', escrowRoutes);
+app.use('/api/admin', adminRoutes);
+
+// Review Submission
+app.post('/api/reviews/submit', (req, res) => {
+  try {
+    const { jobId, workerId, employerId, rating, comment } = req.body;
+    const newReview = {
+      id: `rev_${Date.now().toString().slice(-4)}`,
+      job_id: jobId || 'job_101',
+      worker_id: workerId || 'wrk_prf_001',
+      employer_id: employerId || 'emp_prf_001',
+      rating: Number(rating) || 5,
+      comment: comment || 'Verified shift completed with on-time payment.',
+      created_at: new Date().toISOString()
+    };
+    db.reviews.unshift(newReview);
+    db.save();
+    return res.json({ success: true, message: 'Review saved to database.', review: newReview });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
 
 // AI Service proxy / fallback endpoints
 app.post('/api/ai/ocr', async (req, res) => {
@@ -171,6 +202,52 @@ app.get('/api/health', (req, res) => {
     }
   });
 });
+
+// Admin Operations Console Endpoints
+app.get('/api/admin/telemetry', (req, res) => {
+  res.json({
+    success: true,
+    telemetry: {
+      active_workers_count: 184,
+      registered_employers_count: 42,
+      active_shifts_count: 8,
+      escrow_value_held: 28450.00,
+      platform_take_rate: 0.125,
+      total_platform_revenue: 62400.00,
+      demand_trends: [
+        { role: 'Warehouse Pallet Sorters', demand_index: 94, hourly_avg: 240, active_openings: 18 },
+        { role: 'Cafe Baristas', demand_index: 88, hourly_avg: 260, active_openings: 14 },
+        { role: 'Event Load-In Helpers', demand_index: 82, hourly_avg: 190, active_openings: 12 },
+        { role: 'Industrial Electricians', demand_index: 79, hourly_avg: 340, active_openings: 9 },
+        { role: 'Retail Shelf Restockers', demand_index: 76, hourly_avg: 210, active_openings: 11 },
+        { role: 'Store Cashiers & POS', demand_index: 71, hourly_avg: 280, active_openings: 8 }
+      ]
+    }
+  });
+});
+
+app.get('/api/admin/staff', (req, res) => {
+  res.json({
+    success: true,
+    staff: [
+      { id: 'adm_001', name: 'Arjun Mehta', role: 'Founder & CEO', badge: 'Executive' },
+      { id: 'adm_002', name: 'Pooja Varma', role: 'KYC & Compliance Lead', badge: 'KYC Lead' },
+      { id: 'adm_003', name: 'Rahul Deshmukh', role: 'Escrow & Disputes Officer', badge: 'Escrow Lead' },
+      { id: 'adm_004', name: 'Aakash Singh', role: 'Operations Manager', badge: 'Ops Lead' },
+      { id: 'adm_005', name: 'Sneha Patil', role: 'Worker Onboarding Lead', badge: 'Support Lead' },
+      { id: 'adm_006', name: 'Kunal Nair', role: 'Security & Anti-Fraud Lead', badge: 'Security Lead' }
+    ]
+  });
+});
+
+// Static Client Hosting for Single-Port Production Execution
+if (fs.existsSync(clientDist)) {
+  app.use(express.static(clientDist));
+  app.get('*', (req, res, next) => {
+    if (req.url.startsWith('/api')) return next();
+    res.sendFile(path.join(clientDist, 'index.html'));
+  });
+}
 
 app.listen(PORT, () => {
   console.log(`=======================================================`);

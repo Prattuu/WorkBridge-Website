@@ -4,6 +4,8 @@
   "description": "Hyperlocal On-Demand Gig Workforce Platform with Single-Token Dynamic Escrow",
   "private": true,
   "scripts": {
+    "dev": "npm --prefix client run dev",
+    "start": "node server/src/server.js",
     "server": "npm --prefix server start",
     "server:dev": "npm --prefix server run dev",
     "client": "npm --prefix client run dev",

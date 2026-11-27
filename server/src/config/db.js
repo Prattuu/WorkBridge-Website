@@ -1,302 +1,397 @@
-import pg from 'pg';
-import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-const { Pool } = pg;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const DB_FILE = path.join(__dirname, '../../data/workbridge_db.json');
 
-// Environment database configurations
-const usePostgres = process.env.DATABASE_URL || (process.env.DB_HOST && process.env.DB_USER);
-
-let pool = null;
-if (usePostgres) {
-  pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-    host: process.env.DB_HOST || 'localhost',
-    port: parseInt(process.env.DB_PORT || '5432', 10),
-    user: process.env.DB_USER || 'postgres',
-    password: process.env.DB_PASSWORD || 'postgres',
-    database: process.env.DB_NAME || 'workbridge',
-    max: 20,
-    idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 2000,
-  });
-
-  pool.on('error', (err) => {
-    console.error('[PostgreSQL] Unexpected idle client error:', err.message);
-  });
-}
-
-// In-Memory Fallback ACID Store (with pre-populated initial seed data)
-const inMemoryStore = {
+// Initial seed data for fresh start
+const initialSeedData = {
   users: [
     {
       id: 'usr_emp_001',
-      role: 'employer',
-      name: 'Vikram Joshi (Metro Logistics Hub)',
-      email: 'vikram@metrologistics.in',
+      full_name: 'Sunny Chawla',
+      name: 'Sunny Chawla',
+      phone: '9811223344',
       phone_masked: '+91 98XXX-WB001',
-      phone_encrypted: 'aes256:masked',
-      password_hash: 'hash_vikram_secure_pass',
-      language_pref: 'en',
-      rating: 4.88,
-      total_gigs_completed: 42,
-      is_active: true,
-      created_at: new Date(Date.now() - 30 * 86400000).toISOString(),
+      email: 'sunny@sunnyscafe.in',
+      password_hash: 'workbridge123',
+      address: 'Shop 14, Commercial Complex, Sector Alpha-1, Greater Noida',
+      pincode: '201310',
+      kyc_verified: true,
+      role_flags: 'employer',
+      role: 'employer',
+      rating: 4.9,
+      total_gigs_completed: 18,
+      created_at: new Date(Date.now() - 7 * 86400000).toISOString()
+    },
+    {
+      id: 'usr_emp_002',
+      full_name: 'Amit Agarwal',
+      name: 'Amit Agarwal',
+      phone: '9822334455',
+      phone_masked: '+91 98XXX-WB002',
+      email: 'amit@quickkart.in',
+      password_hash: 'workbridge123',
+      address: 'Plot 8, Jagat Farm Market, Greater Noida',
+      pincode: '201306',
+      kyc_verified: true,
+      role_flags: 'employer',
+      role: 'employer',
+      rating: 4.8,
+      total_gigs_completed: 24,
+      created_at: new Date(Date.now() - 5 * 86400000).toISOString()
     },
     {
       id: 'usr_wrk_001',
-      role: 'worker',
+      full_name: 'Ramesh Patil',
       name: 'Ramesh Patil',
+      phone: '9833445566',
+      phone_masked: '+91 98XXX-WB101',
       email: 'ramesh.patil@gmail.com',
-      phone_masked: '+91 91XXX-WB089',
-      phone_encrypted: 'aes256:masked',
-      password_hash: 'hash_ramesh_pass',
-      language_pref: 'mr',
+      password_hash: 'workbridge123',
+      address: 'Pocket 3, Sector Beta-1, Greater Noida',
+      pincode: '201308',
+      kyc_verified: true,
+      role_flags: 'worker',
+      role: 'worker',
       rating: 4.95,
-      total_gigs_completed: 68,
-      is_active: true,
-      created_at: new Date(Date.now() - 60 * 86400000).toISOString(),
+      total_gigs_completed: 32,
+      created_at: new Date(Date.now() - 12 * 86400000).toISOString()
     },
     {
       id: 'usr_wrk_002',
-      role: 'worker',
+      full_name: 'Sunita Sharma',
       name: 'Sunita Sharma',
+      phone: '9844556677',
+      phone_masked: '+91 98XXX-WB102',
       email: 'sunita.sharma@yahoo.com',
-      phone_masked: '+91 97XXX-WB102',
-      phone_encrypted: 'aes256:masked',
-      password_hash: 'hash_sunita_pass',
-      language_pref: 'hi',
-      rating: 4.80,
-      total_gigs_completed: 31,
-      is_active: true,
-      created_at: new Date(Date.now() - 20 * 86400000).toISOString(),
+      password_hash: 'workbridge123',
+      address: 'House 42, Sector Gamma-2, Greater Noida',
+      pincode: '201310',
+      kyc_verified: true,
+      role_flags: 'worker',
+      role: 'worker',
+      rating: 4.85,
+      total_gigs_completed: 19,
+      created_at: new Date(Date.now() - 9 * 86400000).toISOString()
     }
   ],
   worker_profiles: [
     {
+      worker_id: 'wrk_prf_001',
       id: 'wrk_prf_001',
       user_id: 'usr_wrk_001',
+      domains: ['Cafe Barista', 'Packaging Staff'],
+      skills: ['Cafe Barista', 'Packaging Staff'],
+      experience_bio: 'Experienced in coffee espresso prep, counter billing, and clean hygienic service with punctual attendance.',
+      bio: 'Experienced in coffee espresso prep, counter billing, and clean hygienic service with punctual attendance.',
+      resume_url: 'Ramesh_Barista_Resume.pdf',
+      video_url: 'Ramesh_Pitch_60s.mp4',
+      total_earnings: 14850.00,
+      hourly_rate: 120.00,
+      avg_rating: 4.95,
+      verification_score: 98,
+      availability_status: 'AVAILABLE',
+      is_available: true,
       kyc_status: 'verified',
       ocr_data: {
         document_type: 'Aadhaar Card',
-        id_number: 'XXXX-XXXX-9421',
-        full_name: 'Ramesh Dnyaneshwar Patil',
-        dob: '1992-05-14',
-        match_confidence: 98.4,
+        id_number: '894210834921',
+        full_name: 'Ramesh Patil',
+        match_confidence: 99.2,
         tamper_risk: 'LOW'
       },
-      video_pitch_url: 'https://workbridge-assets.s3.amazonaws.com/pitches/ramesh_patil_pitch.webm',
-      video_pitch_analysis: {
-        skills_detected: ['Heavy Loading', 'Inventory Stacking', 'Punctual', 'Forklift Assistance'],
-        reliability_score: 96,
-        sentiment: 'High Commitment',
-        transcription_summary: 'Experienced warehouse assistant with 4+ years handling carton dispatch and stock verification.'
-      },
-      skills: ['Warehouse Loading', 'Logistics Sorting', 'Heavy Lifting', 'Inventory Audit'],
-      bio: 'Reliable, punctual warehouse loading specialist with 4+ years experience. Certified heavy handler.',
-      verification_score: 97,
-      hourly_rate: 220.00,
-      current_lat: 19.0760,
-      current_lng: 72.8777,
-      is_available: true,
+      created_at: new Date(Date.now() - 12 * 86400000).toISOString()
     },
     {
+      worker_id: 'wrk_prf_002',
       id: 'wrk_prf_002',
       user_id: 'usr_wrk_002',
+      domains: ['Store Cashier & POS', 'Packaging Staff'],
+      skills: ['Store Cashier & POS', 'Packaging Staff'],
+      experience_bio: 'Retail billing assistant with barcode scanning, stock restocking, and courteous customer support.',
+      bio: 'Retail billing assistant with barcode scanning, stock restocking, and courteous customer support.',
+      resume_url: 'Sunita_Resume.pdf',
+      video_url: 'Sunita_Intro.mp4',
+      total_earnings: 9600.00,
+      hourly_rate: 110.00,
+      avg_rating: 4.85,
+      verification_score: 96,
+      availability_status: 'ALLOCATED',
+      is_available: false,
       kyc_status: 'verified',
       ocr_data: {
-        document_type: 'Voter ID',
-        id_number: 'MH/04/082/98214',
-        full_name: 'Sunita Radheshyam Sharma',
-        dob: '1995-11-20',
-        match_confidence: 96.2,
+        document_type: 'PAN Card',
+        id_number: 'ABCDE1234F',
+        full_name: 'Sunita Sharma',
+        match_confidence: 98.7,
         tamper_risk: 'LOW'
       },
-      video_pitch_url: 'https://workbridge-assets.s3.amazonaws.com/pitches/sunita_pitch.webm',
-      video_pitch_analysis: {
-        skills_detected: ['Electrical Repair', 'Appliance Maintenance', 'Safety Certified'],
-        reliability_score: 94,
-        sentiment: 'Professional & Courteous',
-        transcription_summary: 'Skilled electrical technician specializing in short circuit repairs and home appliance safety.'
-      },
-      skills: ['Electrical Wiring', 'Appliance Repair', 'Sanitization', 'Quality Inspection'],
-      bio: 'Certified electrical repair professional. Fast on-demand troubleshooting within Mumbai suburban zone.',
-      verification_score: 95,
-      hourly_rate: 280.00,
-      current_lat: 19.0825,
-      current_lng: 72.8835,
-      is_available: true,
+      created_at: new Date(Date.now() - 9 * 86400000).toISOString()
     }
   ],
   employer_profiles: [
     {
+      employer_id: 'emp_prf_001',
       id: 'emp_prf_001',
       user_id: 'usr_emp_001',
-      company_name: 'Metro Logistics Distribution Center',
-      business_type: 'Supply Chain & Warehousing',
-      address: 'Plot 42, Kurla West Commercial Estate, Mumbai 400070',
-      geo_lat: 19.0728,
-      geo_lng: 72.8795,
-      gstin: '27AABCU9603R1ZM',
+      business_name: "Sunny's Brew Cafe",
+      company_name: "Sunny's Brew Cafe",
+      business_address: 'Shop 14, Commercial Complex, Sector Alpha-1, Greater Noida',
+      address: 'Shop 14, Commercial Complex, Sector Alpha-1, Greater Noida',
+      pincode: '201310',
+      total_jobs_posted: 5,
+      geo_lat: 28.4744,
+      geo_lng: 77.5040,
       is_verified: true,
+      created_at: new Date(Date.now() - 7 * 86400000).toISOString()
+    },
+    {
+      employer_id: 'emp_prf_002',
+      id: 'emp_prf_002',
+      user_id: 'usr_emp_002',
+      business_name: 'QuickKart Hub',
+      company_name: 'QuickKart Hub',
+      business_address: 'Plot 8, Jagat Farm Market, Greater Noida',
+      address: 'Plot 8, Jagat Farm Market, Greater Noida',
+      pincode: '201306',
+      total_jobs_posted: 8,
+      geo_lat: 28.4680,
+      geo_lng: 77.5110,
+      is_verified: true,
+      created_at: new Date(Date.now() - 5 * 86400000).toISOString()
     }
   ],
-  gigs: [
+  jobs: [
     {
-      id: 'gig_101',
+      job_id: 'job_101',
+      id: 'job_101',
       employer_id: 'emp_prf_001',
-      title: 'Urgent: Express Warehouse Parcel Dispatch & Stacking',
-      description: 'Need 2 capable hands for express dispatch sorting, barcode scanning, and truck palletizing during peak surge.',
-      category: 'Logistics & Warehousing',
-      hourly_rate: 240.00,
+      title: 'Evening Cafe Barista & Counter Staff',
+      domain: 'Cafe Barista',
+      category: 'Cafe Barista',
+      address: 'Shop 14, Commercial Complex, Sector Alpha-1, Greater Noida',
+      location: 'Sector Alpha-1, Greater Noida',
+      pincode: '201310',
+      pay_amount: 480.00,
+      hourly_rate: 120.00,
       estimated_hours: 4.0,
-      total_amount: 960.00,
-      geo_lat: 19.0728,
-      geo_lng: 72.8795,
-      geo_radius_km: 5.0,
-      matched_worker_id: 'wrk_prf_001',
-      status: 'in_progress',
-      created_at: new Date(Date.now() - 3600000).toISOString(),
+      total_amount: 480.00,
+      duration_type: 'hourly',
+      duration_label: '4 Hours Shift',
+      shop_name: "Sunny's Brew Cafe",
+      owner_name: 'Sunny Chawla',
+      image_badge: '☕',
+      description: 'Specialty evening espresso prep, front billing, and clean hygiene.',
+      status: 'OPEN',
+      created_at: new Date(Date.now() - 86400000).toISOString()
     },
     {
-      id: 'gig_102',
+      job_id: 'job_102',
+      id: 'job_102',
+      employer_id: 'emp_prf_002',
+      title: 'Warehouse Packaging & Dispatch Shift',
+      domain: 'Packaging Staff',
+      category: 'Packaging Staff',
+      address: 'Plot 8, Jagat Farm Market, Greater Noida',
+      location: 'Jagat Farm, Greater Noida',
+      pincode: '201306',
+      pay_amount: 680.00,
+      hourly_rate: 85.00,
+      estimated_hours: 8.0,
+      total_amount: 680.00,
+      duration_type: 'daily',
+      duration_label: '8 Hours Shift',
+      shop_name: 'QuickKart Hub',
+      owner_name: 'Amit Agarwal',
+      image_badge: '📦',
+      description: 'Barcode parcel scanning, carton packing, and dispatch staging.',
+      status: 'MATCHED',
+      matched_worker_id: 'wrk_prf_002',
+      created_at: new Date(Date.now() - 2 * 86400000).toISOString()
+    },
+    {
+      job_id: 'job_103',
+      id: 'job_103',
       employer_id: 'emp_prf_001',
-      title: 'Supermarket Inventory Shelf Restock (Evening Shift)',
-      description: 'Restocking retail aisles, verifying expiry dates, and arranging dry grocery cartons.',
-      category: 'Retail Assistance',
-      hourly_rate: 200.00,
+      title: 'Retail Store Cashier & POS Assistant',
+      domain: 'Store Cashier & POS',
+      category: 'Store Cashier & POS',
+      address: 'Sector Alpha-1 Commercial Plaza, Greater Noida',
+      location: 'Sector Alpha-1, Greater Noida',
+      pincode: '201310',
+      pay_amount: 550.00,
+      hourly_rate: 110.00,
       estimated_hours: 5.0,
-      total_amount: 1000.00,
-      geo_lat: 19.0810,
-      geo_lng: 72.8890,
-      geo_radius_km: 5.0,
-      matched_worker_id: null,
-      status: 'open',
-      created_at: new Date(Date.now() - 7200000).toISOString(),
+      total_amount: 550.00,
+      duration_type: 'hourly',
+      duration_label: '5 Hours Shift',
+      shop_name: "Sunny's Brew Cafe",
+      owner_name: 'Sunny Chawla',
+      image_badge: '🏪',
+      description: 'Evening retail desk cashier and customer billing assistant.',
+      status: 'OPEN',
+      created_at: new Date(Date.now() - 3600000).toISOString()
+    }
+  ],
+  applications_and_allocations: [
+    {
+      id: 'alloc_001',
+      job_id: 'job_102',
+      worker_id: 'wrk_prf_002',
+      employer_id: 'emp_prf_002',
+      status: 'HIRED/ALLOCATED',
+      allocated_at: new Date(Date.now() - 86400000).toISOString(),
+      updated_at: new Date(Date.now() - 86400000).toISOString()
     },
     {
-      id: 'gig_103',
+      id: 'alloc_002',
+      job_id: 'job_101',
+      worker_id: 'wrk_prf_001',
       employer_id: 'emp_prf_001',
-      title: 'Commercial Distribution Electrical Panel Check',
-      description: 'Urgent diagnostic of 3-phase industrial fuse distribution and backup generator transfer switch.',
-      category: 'Technical & Electrical',
-      hourly_rate: 350.00,
-      estimated_hours: 3.0,
-      total_amount: 1050.00,
-      geo_lat: 19.0690,
-      geo_lng: 72.8710,
-      geo_radius_km: 5.0,
-      matched_worker_id: null,
-      status: 'open',
-      created_at: new Date(Date.now() - 10800000).toISOString(),
+      status: 'APPLIED',
+      allocated_at: new Date(Date.now() - 3600000).toISOString(),
+      updated_at: new Date(Date.now() - 3600000).toISOString()
     }
   ],
-  escrow_tokens: [
+  payments_escrow: [
     {
-      id: 'tok_esc_960',
-      gig_id: 'gig_101',
-      employer_id: 'emp_prf_001',
-      worker_id: 'wrk_prf_001',
+      id: 'pay_esc_001',
+      job_id: 'job_102',
+      worker_id: 'wrk_prf_002',
+      employer_id: 'emp_prf_002',
+      base_pay: 680.00,
+      platform_fee: 81.60,
+      total_paid: 776.29,
+      qr_stage: 1, // 0=LOCKED, 1=PUNCH_IN, 2=RELEASED
+      payment_status: 'IN_ESCROW',
+      status: 'Held',
       token_hash: '0x9fa41c88c7b822ee40b90e15967dc21f456c7890abcdef1234567890abcdef12',
-      amount: 960.00,
-      status: 'Held', // Created -> Held -> Released
-      locked_at: new Date(Date.now() - 1800000).toISOString(),
-      released_at: null,
-      refunded_at: null,
-      tx_hash: '0x4f128ab67cde8910fedcba98765432101234567890abcdef1234567890abcdef',
-      payout_account_mask: 'UPI: ramesh.patil@okaxis',
-      created_at: new Date(Date.now() - 3600000).toISOString(),
-    }
-  ],
-  shifts: [
+      amount: 776.29,
+      updated_at: new Date(Date.now() - 3600000).toISOString()
+    },
     {
-      id: 'shf_001',
-      gig_id: 'gig_101',
+      id: 'pay_esc_002',
+      job_id: 'job_101',
       worker_id: 'wrk_prf_001',
-      escrow_token_id: 'tok_esc_960',
-      punch_in_time: new Date(Date.now() - 1800000).toISOString(),
-      punch_out_time: null,
-      punch_in_lat: 19.0729,
-      punch_in_lng: 72.8794,
-      punch_out_lat: null,
-      punch_out_lng: null,
-      geo_distance_meters: 24.5,
-      total_duration_minutes: 30,
-      total_payout: 120.00,
-      status: 'active',
-      created_at: new Date(Date.now() - 1800000).toISOString(),
+      employer_id: 'emp_prf_001',
+      base_pay: 480.00,
+      platform_fee: 57.60,
+      total_paid: 547.97,
+      qr_stage: 0, // 0=LOCKED
+      payment_status: 'LOCKED',
+      status: 'Created',
+      token_hash: '0x12a41c88c7b822ee40b90e15967dc21f456c7890abcdef1234567890abcdef99',
+      amount: 547.97,
+      updated_at: new Date(Date.now() - 7200000).toISOString()
     }
   ],
-  contact_mask_sessions: [
+  reviews: [
     {
-      id: 'cms_001',
-      gig_id: 'gig_101',
-      employer_id: 'usr_emp_001',
-      worker_id: 'usr_wrk_001',
-      virtual_proxy_number: '+91 22 6900 4589',
-      session_token: 'wb_mask_sess_89a0fbc9234',
-      expires_at: new Date(Date.now() + 18000000).toISOString(),
-      is_active: true,
-      call_count: 2,
-      messages_count: 5,
+      id: 'rev_001',
+      job_id: 'job_102',
+      worker_id: 'wrk_prf_002',
+      employer_id: 'emp_prf_002',
+      rating: 5,
+      comment: 'Sunita arrived on time, was very careful with fragile packages, and stayed until the closing dispatch.',
+      created_at: new Date(Date.now() - 86400000).toISOString()
+    },
+    {
+      id: 'rev_002',
+      job_id: 'job_101',
+      worker_id: 'wrk_prf_001',
+      employer_id: 'emp_prf_001',
+      rating: 5,
+      comment: 'Excellent barista shift handling. Sunny was a supportive employer with instant QR release.',
+      created_at: new Date(Date.now() - 3 * 86400000).toISOString()
     }
   ],
   audit_ledger: [
     {
       id: 'ledg_001',
-      escrow_token_id: 'tok_esc_960',
-      event_type: 'ESCROW_TOKEN_CREATED',
-      previous_state: null,
-      new_state: 'Created',
-      amount: 960.00,
-      initiated_by_user_id: 'usr_emp_001',
-      signature: 'sig_ed25519_created_0x1122334455667788',
-      metadata: { note: 'Employer funded INR 960.00 via Razorpay Virtual Escrow Vault' },
-      created_at: new Date(Date.now() - 3600000).toISOString(),
-    },
-    {
-      id: 'ledg_002',
-      escrow_token_id: 'tok_esc_960',
-      event_type: 'SHIFT_PUNCH_IN_HELD',
+      escrow_token_id: 'pay_esc_001',
+      event_type: 'ESCROW_FUNDS_LOCKED',
       previous_state: 'Created',
       new_state: 'Held',
-      amount: 960.00,
-      initiated_by_user_id: 'usr_wrk_001',
-      signature: 'sig_ed25519_held_0x9988776655443322',
-      metadata: {
-        note: 'Worker Ramesh punched in at 24.5m distance from hub. Metro Token transition to HELD.',
-        geo_verified: true,
-        punch_in_ts: new Date(Date.now() - 1800000).toISOString()
-      },
-      created_at: new Date(Date.now() - 1800000).toISOString(),
+      amount: 776.29,
+      initiated_by_user_id: 'usr_emp_002',
+      signature: 'sig_ed25519_88a912fc10',
+      created_at: new Date(Date.now() - 86400000).toISOString()
+    }
+  ],
+  contact_mask_sessions: [
+    {
+      id: 'cms_001',
+      gig_id: 'job_101',
+      employer_id: 'usr_emp_001',
+      worker_id: 'usr_wrk_001',
+      virtual_proxy_number: '+91 11 6900 8821',
+      session_token: 'wb_mask_sess_99a81',
+      expires_at: new Date(Date.now() + 86400000).toISOString(),
+      is_active: true
     }
   ]
 };
 
-/**
- * Universal Query Adapter
- * Routes queries to real Postgres if pool is connected, otherwise runs safely on in-memory ACID store
- */
-export async function query(text, params = []) {
-  if (pool) {
+// Persistent Database Class
+class PersistentDatabase {
+  constructor() {
+    this.data = this.load();
+  }
+
+  load() {
     try {
-      const res = await pool.query(text, params);
-      return res;
+      if (fs.existsSync(DB_FILE)) {
+        const raw = fs.readFileSync(DB_FILE, 'utf8');
+        const parsed = JSON.parse(raw);
+        console.log(`[Database] Loaded persistent storage from ${DB_FILE}`);
+        // Ensure all required tables exist
+        for (const key of Object.keys(initialSeedData)) {
+          if (!parsed[key]) parsed[key] = initialSeedData[key];
+        }
+        return parsed;
+      }
     } catch (err) {
-      console.warn('[Postgres Query fallback to in-memory]', err.message);
+      console.warn(`[Database] Could not read file ${DB_FILE}, seeding fresh:`, err.message);
+    }
+
+    // Seed initial data
+    this.saveData(initialSeedData);
+    console.log(`[Database] Seeded new database at ${DB_FILE}`);
+    return JSON.parse(JSON.stringify(initialSeedData));
+  }
+
+  saveData(data) {
+    try {
+      const dir = path.dirname(DB_FILE);
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf8');
+    } catch (err) {
+      console.error(`[Database Error] Failed to persist data:`, err.message);
     }
   }
 
-  // In-Memory simulated query handler
-  return {
-    rows: [],
-    rowCount: 0
-  };
+  save() {
+    this.saveData(this.data);
+  }
+
+  // Getters for all 7 tables
+  get users() { return this.data.users; }
+  get worker_profiles() { return this.data.worker_profiles; }
+  get employer_profiles() { return this.data.employer_profiles; }
+  get jobs() { return this.data.jobs; }
+  get applications_and_allocations() { return this.data.applications_and_allocations; }
+  get payments_escrow() { return this.data.payments_escrow; }
+  get reviews() { return this.data.reviews; }
+  get audit_ledger() { return this.data.audit_ledger; }
+  get contact_mask_sessions() { return this.data.contact_mask_sessions; }
+
+  // Backward compatibility getters
+  get gigs() { return this.data.jobs; }
+  get escrow_tokens() { return this.data.payments_escrow; }
 }
 
-export const db = inMemoryStore;
-
-export default {
-  query,
-  db,
-  pool
-};
+export const db = new PersistentDatabase();
+export default db;

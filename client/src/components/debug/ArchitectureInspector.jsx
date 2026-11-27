@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useEscrow } from '../../context/EscrowContext';
+import { usePlatform } from '../../context/PlatformContext';
 import {
   Server,
   Database,
@@ -18,7 +18,8 @@ import {
 } from 'lucide-react';
 
 export const ArchitectureInspector = ({ isOpen, onClose }) => {
-  const { auditLedger } = useEscrow();
+  const { db } = usePlatform();
+  const auditLedger = db?.audit_ledger || [];
   const [activeTab, setActiveTab] = useState('diagram');
   const [pingStatus, setPingStatus] = useState({});
   const [isPinging, setIsPinging] = useState(false);
@@ -68,10 +69,10 @@ export const ArchitectureInspector = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/80 backdrop-blur-md animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn">
       <div className="relative w-full max-w-5xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Modal Header */}
-        <div className="bg-gradient-to-r from-navy-900 via-navy-800 to-indigo-950 p-6 text-white flex items-center justify-between border-b border-navy-700">
+        <div className="bg-gradient-to-r from-slate-900 via-[#1E3A8A] to-indigo-950 p-6 text-white flex items-center justify-between border-b border-blue-900">
           <div className="flex items-center gap-3">
             <div className="p-3 bg-blue-500/20 rounded-2xl border border-blue-400/30">
               <Cpu className="w-7 h-7 text-blue-300" />
@@ -113,7 +114,7 @@ export const ArchitectureInspector = ({ isOpen, onClose }) => {
             onClick={() => setActiveTab('diagram')}
             className={`px-4 py-2.5 border-b-2 transition ${
               activeTab === 'diagram'
-                ? 'border-navy-800 text-navy-800'
+                ? 'border-[#1E3A8A] text-[#1E3A8A]'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -123,7 +124,7 @@ export const ArchitectureInspector = ({ isOpen, onClose }) => {
             onClick={() => setActiveTab('schema')}
             className={`px-4 py-2.5 border-b-2 transition ${
               activeTab === 'schema'
-                ? 'border-navy-800 text-navy-800'
+                ? 'border-[#1E3A8A] text-[#1E3A8A]'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -133,7 +134,7 @@ export const ArchitectureInspector = ({ isOpen, onClose }) => {
             onClick={() => setActiveTab('telemetry')}
             className={`px-4 py-2.5 border-b-2 transition ${
               activeTab === 'telemetry'
-                ? 'border-navy-800 text-navy-800'
+                ? 'border-[#1E3A8A] text-[#1E3A8A]'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -143,7 +144,7 @@ export const ArchitectureInspector = ({ isOpen, onClose }) => {
             onClick={() => setActiveTab('ledger')}
             className={`px-4 py-2.5 border-b-2 transition ${
               activeTab === 'ledger'
-                ? 'border-navy-800 text-navy-800'
+                ? 'border-[#1E3A8A] text-[#1E3A8A]'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -155,7 +156,6 @@ export const ArchitectureInspector = ({ isOpen, onClose }) => {
         <div className="p-6 overflow-y-auto flex-1 space-y-6">
           {activeTab === 'diagram' && (
             <div className="space-y-6">
-              {/* Architecture Pipeline Cards */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="p-4 rounded-2xl bg-blue-50/80 border border-blue-200">
                   <div className="flex items-center gap-2 text-blue-800 font-bold text-xs uppercase mb-1">
@@ -197,30 +197,6 @@ export const ArchitectureInspector = ({ isOpen, onClose }) => {
                   </p>
                 </div>
               </div>
-
-              {/* Data Flow Visual Spec */}
-              <div className="bg-slate-900 text-slate-200 p-5 rounded-2xl font-mono text-xs overflow-x-auto space-y-3">
-                <div className="text-blue-400 font-bold flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-emerald-400" />
-                  WORKBRIDGE END-TO-END FLOW:
-                </div>
-                <div className="text-slate-300 leading-relaxed">
-                  [Employer] --(Creates Gig + Funds Escrow ₹960)--&gt; [API Gateway] --&gt; [Node.js Escrow Engine]<br/>
-                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|<br/>
-                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;v<br/>
-                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[Escrow State: CREATED] (PostgreSQL + S3 Vault)<br/>
-                  <br/>
-                  [Worker] --(Scan Dynamic QR within 5km)----------&gt; [Shift Punch-In Engine] (Geo Verification)<br/>
-                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|<br/>
-                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;v<br/>
-                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[Escrow State: HELD] (Redis Shift Timer Starts)<br/>
-                  <br/>
-                  [Worker/Employer] --(Punch-Out Trigger)----------&gt; [Disbursal Lambda / UPI Rail]<br/>
-                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|<br/>
-                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;v<br/>
-                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[Escrow State: RELEASED] (Audit Ledger Signed)
-                </div>
-              </div>
             </div>
           )}
 
@@ -242,7 +218,7 @@ export const ArchitectureInspector = ({ isOpen, onClose }) => {
                   { name: '8. audit_ledger', desc: 'Tamper-evident financial transitions, Ed25519 cryptographic signatures, metadata' }
                 ].map((tbl, i) => (
                   <div key={i} className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
-                    <span className="font-bold text-navy-800 font-mono text-[11px] block">{tbl.name}</span>
+                    <span className="font-bold text-[#1E3A8A] font-mono text-[11px] block">{tbl.name}</span>
                     <span className="text-slate-600 mt-1 block">{tbl.desc}</span>
                   </div>
                 ))}
@@ -273,16 +249,6 @@ export const ArchitectureInspector = ({ isOpen, onClose }) => {
                   );
                 })}
               </div>
-
-              <div className="p-4 bg-navy-950 text-white rounded-2xl text-xs font-mono space-y-2">
-                <div className="text-emerald-400 font-bold flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4" /> AWS EC2 Cluster & Redis In-Memory Engine Status:
-                </div>
-                <div>• Region: AWS ap-south-1 (Mumbai Hyperlocal)</div>
-                <div>• Database: PostgreSQL 16 Multi-AZ (ACID Pool Connected)</div>
-                <div>• Cache: Redis Cluster (Dynamic Shift Timers: 1 Active)</div>
-                <div>• Single-Token Escrow State: SYNCHRONIZED</div>
-              </div>
             </div>
           )}
 
@@ -295,8 +261,8 @@ export const ArchitectureInspector = ({ isOpen, onClose }) => {
                 {auditLedger && auditLedger.map((item, idx) => (
                   <div key={idx} className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-1">
                     <div className="flex items-center justify-between font-mono text-[11px]">
-                      <span className="font-bold text-navy-800">{item.event_type}</span>
-                      <span className="text-slate-400">{new Date(item.created_at).toLocaleTimeString()}</span>
+                      <span className="font-bold text-[#1E3A8A]">{item.event_type}</span>
+                      <span className="text-slate-400">{new Date(item.timestamp || item.created_at || Date.now()).toLocaleTimeString()}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">
@@ -304,7 +270,7 @@ export const ArchitectureInspector = ({ isOpen, onClose }) => {
                       </span>
                       <span className="font-bold text-slate-700">₹{item.amount}</span>
                     </div>
-                    <p className="text-slate-600 text-[11px]">{item.metadata?.note}</p>
+                    <p className="text-slate-600 text-[11px]">{item.note || item.metadata?.note}</p>
                     <div className="font-mono text-[10px] text-slate-400 truncate">
                       Sig: {item.signature}
                     </div>
@@ -320,7 +286,7 @@ export const ArchitectureInspector = ({ isOpen, onClose }) => {
           <span>Target Architecture: AWS + Firebase (Strict Production Spec)</span>
           <button
             onClick={onClose}
-            className="px-4 py-2 bg-navy-800 text-white font-semibold rounded-xl hover:bg-navy-900 transition"
+            className="px-4 py-2 bg-[#1E3A8A] text-white font-semibold rounded-xl hover:bg-blue-900 transition"
           >
             Close Inspector
           </button>

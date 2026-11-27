@@ -1,0 +1,396 @@
+{
+  "users": [
+    {
+      "id": "usr_wrk_64368",
+      "full_name": "Pratiksha Thakur",
+      "name": "Pratiksha Thakur",
+      "role_flags": "worker",
+      "role": "worker",
+      "email": "pratiksha.thakur_cs24@gla.ac.in",
+      "phone": "9876543210",
+      "phone_masked": "+91 98XXX-WB540",
+      "password_hash": "skfbasbf",
+      "address": "Sector Alpha-1, Greater Noida",
+      "pincode": "201310",
+      "kyc_verified": true,
+      "rating": 5,
+      "total_gigs_completed": 0,
+      "created_at": "2026-11-25T07:06:04.369Z",
+      "updated_at": "2026-11-25T07:07:45.500Z"
+    },
+    {
+      "id": "usr_emp_001",
+      "full_name": "Sunny Chawla",
+      "name": "Sunny Chawla",
+      "phone": "9811223344",
+      "phone_masked": "+91 98XXX-WB001",
+      "email": "sunny@sunnyscafe.in",
+      "password_hash": "workbridge123",
+      "address": "Shop 14, Commercial Complex, Sector Alpha-1, Greater Noida",
+      "pincode": "201310",
+      "kyc_verified": true,
+      "role_flags": "employer",
+      "role": "employer",
+      "rating": 4.9,
+      "total_gigs_completed": 18,
+      "created_at": "2026-11-18T06:07:59.229Z"
+    },
+    {
+      "id": "usr_emp_002",
+      "full_name": "Amit Agarwal",
+      "name": "Amit Agarwal",
+      "phone": "9822334455",
+      "phone_masked": "+91 98XXX-WB002",
+      "email": "amit@quickkart.in",
+      "password_hash": "workbridge123",
+      "address": "Plot 8, Jagat Farm Market, Greater Noida",
+      "pincode": "201306",
+      "kyc_verified": true,
+      "role_flags": "employer",
+      "role": "employer",
+      "rating": 4.8,
+      "total_gigs_completed": 24,
+      "created_at": "2026-11-20T06:07:59.239Z"
+    },
+    {
+      "id": "usr_wrk_001",
+      "full_name": "Ramesh Patil",
+      "name": "Ramesh Patil",
+      "phone": "9833445566",
+      "phone_masked": "+91 98XXX-WB101",
+      "email": "ramesh.patil@gmail.com",
+      "password_hash": "workbridge123",
+      "address": "Pocket 3, Sector Beta-1, Greater Noida",
+      "pincode": "201308",
+      "kyc_verified": true,
+      "role_flags": "worker",
+      "role": "worker",
+      "rating": 4.95,
+      "total_gigs_completed": 32,
+      "created_at": "2026-11-13T06:07:59.239Z"
+    },
+    {
+      "id": "usr_wrk_002",
+      "full_name": "Sunita Sharma",
+      "name": "Sunita Sharma",
+      "phone": "9844556677",
+      "phone_masked": "+91 98XXX-WB102",
+      "email": "sunita.sharma@yahoo.com",
+      "password_hash": "workbridge123",
+      "address": "House 42, Sector Gamma-2, Greater Noida",
+      "pincode": "201310",
+      "kyc_verified": true,
+      "role_flags": "worker",
+      "role": "worker",
+      "rating": 4.85,
+      "total_gigs_completed": 19,
+      "created_at": "2026-11-16T06:07:59.239Z"
+    }
+  ],
+  "worker_profiles": [
+    {
+      "worker_id": "wrk_prf_64370",
+      "id": "wrk_prf_64370",
+      "user_id": "usr_wrk_64368",
+      "domains": [
+        "Cafe Barista",
+        "Packaging Staff",
+        "Stall Helper"
+      ],
+      "skills": [
+        "Cafe Barista",
+        "Packaging Staff",
+        "Stall Helper"
+      ],
+      "experience_bio": "Experienced in front-counter service, customer care, and timely attendance. Pratiksha Thakur. Currently I am pursuing Btech CSE at Jading University. I have experience of. Pratiksha Thakur. Currently I am pursuing Btech CSE at Jading University. I have experience of. Pratiksha Thakur. Currently I am pursuing Btech CSE at Jading University. I have experience of. Pratiksha Thakur. Currently I am pursuing Btech CSE at Jading University. I have experience of. Making coffee. Pratiksha Thakur. Currently I am pursuing Btech CSE at Jading University. I have experience of. Making coffee. Pratiksha Thakur. Currently I am pursuing Btech CSE at Jading University. I have experience of. Making coffee.",
+      "bio": "Experienced in front-counter service, customer care, and timely attendance. Pratiksha Thakur. Currently I am pursuing Btech CSE at Jading University. I have experience of. Pratiksha Thakur. Currently I am pursuing Btech CSE at Jading University. I have experience of. Pratiksha Thakur. Currently I am pursuing Btech CSE at Jading University. I have experience of. Pratiksha Thakur. Currently I am pursuing Btech CSE at Jading University. I have experience of. Making coffee. Pratiksha Thakur. Currently I am pursuing Btech CSE at Jading University. I have experience of. Making coffee. Pratiksha Thakur. Currently I am pursuing Btech CSE at Jading University. I have experience of. Making coffee.",
+      "resume_url": "Resume.pdf",
+      "video_url": "Intro_Pitch.mp4",
+      "resume_file_name": null,
+      "video_file_name": null,
+      "total_earnings": 0,
+      "hourly_rate": 120,
+      "avg_rating": 5,
+      "verification_score": 98,
+      "availability_status": "AVAILABLE",
+      "is_available": true,
+      "kyc_status": "verified",
+      "ocr_data": {
+        "document_type": "Aadhaar",
+        "id_number": "129875852368",
+        "full_name": "Pratiksha Thakur",
+        "match_confidence": 99.4,
+        "tamper_risk": "LOW"
+      },
+      "address": "Sector Alpha-1, Greater Noida",
+      "pincode": "201310",
+      "created_at": "2026-11-25T07:06:04.371Z",
+      "updated_at": "2026-11-25T07:07:45.500Z"
+    },
+    {
+      "worker_id": "wrk_prf_001",
+      "id": "wrk_prf_001",
+      "user_id": "usr_wrk_001",
+      "domains": [
+        "Cafe Barista",
+        "Packaging Staff"
+      ],
+      "skills": [
+        "Cafe Barista",
+        "Packaging Staff"
+      ],
+      "experience_bio": "Experienced in coffee espresso prep, counter billing, and clean hygienic service with punctual attendance.",
+      "bio": "Experienced in coffee espresso prep, counter billing, and clean hygienic service with punctual attendance.",
+      "resume_url": "Ramesh_Barista_Resume.pdf",
+      "video_url": "Ramesh_Pitch_60s.mp4",
+      "total_earnings": 14850,
+      "hourly_rate": 120,
+      "avg_rating": 4.95,
+      "verification_score": 98,
+      "availability_status": "AVAILABLE",
+      "is_available": true,
+      "kyc_status": "verified",
+      "ocr_data": {
+        "document_type": "Aadhaar Card",
+        "id_number": "894210834921",
+        "full_name": "Ramesh Patil",
+        "match_confidence": 99.2,
+        "tamper_risk": "LOW"
+      },
+      "created_at": "2026-11-13T06:07:59.239Z"
+    },
+    {
+      "worker_id": "wrk_prf_002",
+      "id": "wrk_prf_002",
+      "user_id": "usr_wrk_002",
+      "domains": [
+        "Store Cashier & POS",
+        "Packaging Staff"
+      ],
+      "skills": [
+        "Store Cashier & POS",
+        "Packaging Staff"
+      ],
+      "experience_bio": "Retail billing assistant with barcode scanning, stock restocking, and courteous customer support.",
+      "bio": "Retail billing assistant with barcode scanning, stock restocking, and courteous customer support.",
+      "resume_url": "Sunita_Resume.pdf",
+      "video_url": "Sunita_Intro.mp4",
+      "total_earnings": 9600,
+      "hourly_rate": 110,
+      "avg_rating": 4.85,
+      "verification_score": 96,
+      "availability_status": "ALLOCATED",
+      "is_available": false,
+      "kyc_status": "verified",
+      "ocr_data": {
+        "document_type": "PAN Card",
+        "id_number": "ABCDE1234F",
+        "full_name": "Sunita Sharma",
+        "match_confidence": 98.7,
+        "tamper_risk": "LOW"
+      },
+      "created_at": "2026-11-16T06:07:59.239Z"
+    }
+  ],
+  "employer_profiles": [
+    {
+      "employer_id": "emp_prf_001",
+      "id": "emp_prf_001",
+      "user_id": "usr_emp_001",
+      "business_name": "Sunny's Brew Cafe",
+      "company_name": "Sunny's Brew Cafe",
+      "business_address": "Shop 14, Commercial Complex, Sector Alpha-1, Greater Noida",
+      "address": "Shop 14, Commercial Complex, Sector Alpha-1, Greater Noida",
+      "pincode": "201310",
+      "total_jobs_posted": 5,
+      "geo_lat": 28.4744,
+      "geo_lng": 77.504,
+      "is_verified": true,
+      "created_at": "2026-11-18T06:07:59.239Z"
+    },
+    {
+      "employer_id": "emp_prf_002",
+      "id": "emp_prf_002",
+      "user_id": "usr_emp_002",
+      "business_name": "QuickKart Hub",
+      "company_name": "QuickKart Hub",
+      "business_address": "Plot 8, Jagat Farm Market, Greater Noida",
+      "address": "Plot 8, Jagat Farm Market, Greater Noida",
+      "pincode": "201306",
+      "total_jobs_posted": 8,
+      "geo_lat": 28.468,
+      "geo_lng": 77.511,
+      "is_verified": true,
+      "created_at": "2026-11-20T06:07:59.239Z"
+    }
+  ],
+  "jobs": [
+    {
+      "job_id": "job_101",
+      "id": "job_101",
+      "employer_id": "emp_prf_001",
+      "title": "Evening Cafe Barista & Counter Staff",
+      "domain": "Cafe Barista",
+      "category": "Cafe Barista",
+      "address": "Shop 14, Commercial Complex, Sector Alpha-1, Greater Noida",
+      "location": "Sector Alpha-1, Greater Noida",
+      "pincode": "201310",
+      "pay_amount": 480,
+      "hourly_rate": 120,
+      "estimated_hours": 4,
+      "total_amount": 480,
+      "duration_type": "hourly",
+      "duration_label": "4 Hours Shift",
+      "shop_name": "Sunny's Brew Cafe",
+      "owner_name": "Sunny Chawla",
+      "image_badge": "☕",
+      "description": "Specialty evening espresso prep, front billing, and clean hygiene.",
+      "status": "OPEN",
+      "created_at": "2026-11-24T06:07:59.239Z"
+    },
+    {
+      "job_id": "job_102",
+      "id": "job_102",
+      "employer_id": "emp_prf_002",
+      "title": "Warehouse Packaging & Dispatch Shift",
+      "domain": "Packaging Staff",
+      "category": "Packaging Staff",
+      "address": "Plot 8, Jagat Farm Market, Greater Noida",
+      "location": "Jagat Farm, Greater Noida",
+      "pincode": "201306",
+      "pay_amount": 680,
+      "hourly_rate": 85,
+      "estimated_hours": 8,
+      "total_amount": 680,
+      "duration_type": "daily",
+      "duration_label": "8 Hours Shift",
+      "shop_name": "QuickKart Hub",
+      "owner_name": "Amit Agarwal",
+      "image_badge": "📦",
+      "description": "Barcode parcel scanning, carton packing, and dispatch staging.",
+      "status": "MATCHED",
+      "matched_worker_id": "wrk_prf_002",
+      "created_at": "2026-11-23T06:07:59.239Z"
+    },
+    {
+      "job_id": "job_103",
+      "id": "job_103",
+      "employer_id": "emp_prf_001",
+      "title": "Retail Store Cashier & POS Assistant",
+      "domain": "Store Cashier & POS",
+      "category": "Store Cashier & POS",
+      "address": "Sector Alpha-1 Commercial Plaza, Greater Noida",
+      "location": "Sector Alpha-1, Greater Noida",
+      "pincode": "201310",
+      "pay_amount": 550,
+      "hourly_rate": 110,
+      "estimated_hours": 5,
+      "total_amount": 550,
+      "duration_type": "hourly",
+      "duration_label": "5 Hours Shift",
+      "shop_name": "Sunny's Brew Cafe",
+      "owner_name": "Sunny Chawla",
+      "image_badge": "🏪",
+      "description": "Evening retail desk cashier and customer billing assistant.",
+      "status": "OPEN",
+      "created_at": "2026-11-25T05:07:59.239Z"
+    }
+  ],
+  "applications_and_allocations": [
+    {
+      "id": "alloc_001",
+      "job_id": "job_102",
+      "worker_id": "wrk_prf_002",
+      "employer_id": "emp_prf_002",
+      "status": "HIRED/ALLOCATED",
+      "allocated_at": "2026-11-24T06:07:59.239Z",
+      "updated_at": "2026-11-24T06:07:59.239Z"
+    },
+    {
+      "id": "alloc_002",
+      "job_id": "job_101",
+      "worker_id": "wrk_prf_001",
+      "employer_id": "emp_prf_001",
+      "status": "APPLIED",
+      "allocated_at": "2026-11-25T05:07:59.239Z",
+      "updated_at": "2026-11-25T05:07:59.239Z"
+    }
+  ],
+  "payments_escrow": [
+    {
+      "id": "pay_esc_001",
+      "job_id": "job_102",
+      "worker_id": "wrk_prf_002",
+      "employer_id": "emp_prf_002",
+      "base_pay": 680,
+      "platform_fee": 81.6,
+      "total_paid": 776.29,
+      "qr_stage": 1,
+      "payment_status": "IN_ESCROW",
+      "status": "Held",
+      "token_hash": "0x9fa41c88c7b822ee40b90e15967dc21f456c7890abcdef1234567890abcdef12",
+      "amount": 776.29,
+      "updated_at": "2026-11-25T05:07:59.239Z"
+    },
+    {
+      "id": "pay_esc_002",
+      "job_id": "job_101",
+      "worker_id": "wrk_prf_001",
+      "employer_id": "emp_prf_001",
+      "base_pay": 480,
+      "platform_fee": 57.6,
+      "total_paid": 547.97,
+      "qr_stage": 0,
+      "payment_status": "LOCKED",
+      "status": "Created",
+      "token_hash": "0x12a41c88c7b822ee40b90e15967dc21f456c7890abcdef1234567890abcdef99",
+      "amount": 547.97,
+      "updated_at": "2026-11-25T04:07:59.239Z"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "rev_001",
+      "job_id": "job_102",
+      "worker_id": "wrk_prf_002",
+      "employer_id": "emp_prf_002",
+      "rating": 5,
+      "comment": "Sunita arrived on time, was very careful with fragile packages, and stayed until the closing dispatch.",
+      "created_at": "2026-11-24T06:07:59.239Z"
+    },
+    {
+      "id": "rev_002",
+      "job_id": "job_101",
+      "worker_id": "wrk_prf_001",
+      "employer_id": "emp_prf_001",
+      "rating": 5,
+      "comment": "Excellent barista shift handling. Sunny was a supportive employer with instant QR release.",
+      "created_at": "2026-11-22T06:07:59.239Z"
+    }
+  ],
+  "audit_ledger": [
+    {
+      "id": "ledg_001",
+      "escrow_token_id": "pay_esc_001",
+      "event_type": "ESCROW_FUNDS_LOCKED",
+      "previous_state": "Created",
+      "new_state": "Held",
+      "amount": 776.29,
+      "initiated_by_user_id": "usr_emp_002",
+      "signature": "sig_ed25519_88a912fc10",
+      "created_at": "2026-11-24T06:07:59.239Z"
+    }
+  ],
+  "contact_mask_sessions": [
+    {
+      "id": "cms_001",
+      "gig_id": "job_101",
+      "employer_id": "usr_emp_001",
+      "worker_id": "usr_wrk_001",
+      "virtual_proxy_number": "+91 11 6900 8821",
+      "session_token": "wb_mask_sess_99a81",
+      "expires_at": "2026-11-26T06:07:59.239Z",
+      "is_active": true
+    }
+  ]
+}

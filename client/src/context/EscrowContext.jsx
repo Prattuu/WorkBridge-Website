@@ -235,4 +235,7 @@ export const EscrowProvider = ({ children }) => {
   );
 };
 
-export const useEscrow = () => useContext(EscrowContext);
+export const useEscrow = () => {
+  const context = useContext(EscrowContext);
+  return context || {};
+};
