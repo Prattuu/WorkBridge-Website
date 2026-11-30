@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operations Admin Dashboard – WorkBridge</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/index.html">
+        <span class="brand-mark">WB</span>
+        <span>
+          WorkBridge
+          <span class="brand-tagline">Operations Admin</span>
+        </span>
+      </a>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="lang-switch-group" aria-label="Language switch">
+          <button class="lang-btn active" type="button" data-lang-btn="en">EN</button>
+          <button class="lang-btn" type="button" data-lang-btn="hi">हिंदी</button>
+        </div>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Open menu" title="Menu"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></button>
+      </div>
+      <nav class="main-nav" data-nav-menu>
+        <ul class="nav-links">
+          <li><a href="/index.html">Public Home</a></li>
+          <li><a href="/contact.html">Support</a></li>
+        </ul>
+        <div class="portal-pills">
+          <span class="pill pill-admin">Admin Role</span>
+          <button class="btn btn-outline btn-sm" type="button" data-logout-btn>Logout</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container dashboard-shell">
+    <aside class="dash-sidebar">
+      <div class="dash-user-card">
+        <span class="portal-badge badge-admin">Operations Admin</span>
+        <h3 data-user-display-name>Loading...</h3>
+        <p data-user-email></p>
+      </div>
+      <nav class="dash-nav">
+        <button class="dash-tab-btn active" type="button" data-tab-target="overview" data-i18n="adm_nav_overview">🏠 Overview</button>
+        <button class="dash-tab-btn" type="button" data-tab-target="kyc" data-i18n="adm_nav_kyc">🪪 Aadhaar AI &amp; Fraud KYC</button>
+        <button class="dash-tab-btn" type="button" data-tab-target="employers" data-i18n="adm_nav_employers">🏢 Employer Management</button>
+        <button class="dash-tab-btn" type="button" data-tab-target="workers" data-i18n="adm_nav_workers">👷 Worker Management</button>
+        <button class="dash-tab-btn" type="button" data-tab-target="gigs">📋 Gig Management</button>
+        <button class="dash-tab-btn" type="button" data-tab-target="financials">💳 Financials &amp; Escrow</button>
+        <button class="dash-tab-btn" type="button" data-tab-target="disputes">⚖️ Disputes</button>
+        <button class="dash-tab-btn" type="button" data-tab-target="chat-reports">🚩 Chat Reports</button>
+        <button class="dash-tab-btn detailed-only" type="button" data-tab-target="kyc-history">📜 Verification History</button>
+        <button class="dash-tab-btn detailed-only" type="button" data-tab-target="analytics">📈 Analytics &amp; Reports</button>
+        <button class="dash-tab-btn detailed-only" type="button" data-tab-target="settings">⚙️ Settings &amp; Audit</button>
+        <button class="dash-tab-btn" type="button" data-tab-target="profile">👤 Admin Profile</button>
+      </nav>
+    </aside>
+
+    <section class="dash-main">
+      <div class="dash-topbar">
+        <div>
+          <h1>Operations Admin Dashboard</h1>
+          <p>Aadhaar-only AI KYC oversight, anti-duplicate fraud protection, employer/worker cards, escrow &amp; disputes.</p>
+        </div>
+        <div class="card-actions" style="align-items:center;">
+          <span class="portal-badge badge-admin" data-admin-level>Level: Operations</span>
+        </div>
+      </div>
+
+      <div class="ux-mode-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong data-i18n="ux_mode_label">View Mode:</strong>
+          <div class="mode-pill-group">
+            <button class="mode-pill-btn active" type="button" data-ux-mode-btn="simple" data-i18n="mode_simple">✨ Simple View</button>
+            <button class="mode-pill-btn" type="button" data-ux-mode-btn="detailed" data-i18n="mode_detailed">📋 Full Detail</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="status-chip chip-ok">🤖 Aadhaar AI KYC Auto-Verify Active</span>
+          <span class="status-chip chip-pending">🔒 Unique Aadhaar + Phone Guard</span>
+        </div>
+      </div>
+
+      <!-- 1. Dashboard Overview -->
+      <div class="stack-gap" data-tab-panel="overview">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Workers</div>
+            <div class="stat-value" data-stat-workers>0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active Workers</div>
+            <div class="stat-value" data-stat-active-workers>0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Employers</div>
+            <div class="stat-value" data-stat-employers>0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Escrow Held</div>
+            <div class="stat-value" data-stat-escrow>₹0</div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Commission Fees</div>
+            <div class="stat-value" data-stat-commissions>₹0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active Gigs</div>
+            <div class="stat-value" data-stat-active-gigs>0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Completed Gigs</div>
+            <div class="stat-value" data-stat-completed-gigs>0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pending KYC Requests</div>
+            <div class="stat-value" data-stat-kyc>0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h3 style="margin:0;">🏢 Registered Employers — Live Overview</h3>
+            <button class="btn btn-primary btn-sm" type="button" data-admin-go-employers>Open Full Employer Manager</button>
+          </div>
+          <div class="employer-cards-grid" data-admin-overview-employers>
+            <p>Loading employer cards...</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Operations &amp; Verification Summary</h3>
+          <p data-admin-summary>Loading platform summary...</p>
+        </div>
+      </div>
+
+      <!-- 2. Worker Management -->
+      <div class="hidden stack-gap" data-tab-panel="workers">
+        <div class="card">
+          <h3>Worker Accounts &amp; Verification Controls</h3>
+          <div class="alert hidden" data-admin-worker-feedback></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Contact</th>
+                  <th>Skill &amp; City</th>
+                  <th>KYC</th>
+                  <th>Account</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody data-admin-workers-body>
+                <tr><td colspan="6">Loading workers...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card hidden" data-admin-edit-worker-card>
+          <h3>Edit Worker Details</h3>
+          <form data-admin-edit-worker-form>
+            <input type="hidden" name="workerId">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="aw-name">Full Name</label>
+                <input id="aw-name" name="fullName" type="text" required>
+              </div>
+              <div class="form-group">
+                <label for="aw-phone">Phone</label>
+                <input id="aw-phone" name="phone" type="tel">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="aw-skill">Primary Skill</label>
+                <input id="aw-skill" name="primarySkill" type="text">
+              </div>
+              <div class="form-group">
+                <label for="aw-city">City</label>
+                <input id="aw-city" name="city" type="text">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="aw-avail">Availability</label>
+              <select id="aw-avail" name="availabilityStatus">
+                <option value="available">Available</option>
+                <option value="busy">Busy</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-admin" type="submit">Save Worker Info</button>
+              <button class="btn btn-outline" type="button" data-close-edit-worker>Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- 3. Employer Management (Phase 17 Rich Employer Visibility) -->
+      <div class="hidden stack-gap" data-tab-panel="employers">
+        <div class="card">
+          <h3>🏢 Employer Management — Full Profiles, Active Gigs, QR &amp; Escrow</h3>
+          <div class="alert hidden" data-admin-employer-feedback></div>
+          <div class="form-row" style="align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="adm-emp-search">Search Employer or Business / Cafe Name</label>
+              <input id="adm-emp-search" type="text" placeholder="Search by owner name, cafe/company, email, or city" data-admin-emp-search>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="adm-emp-ver-filter">Verification Filter</label>
+              <select id="adm-emp-ver-filter" data-admin-emp-ver-filter>
+                <option value="">All Statuses</option>
+                <option value="verified">Verified</option>
+                <option value="pending">Pending</option>
+                <option value="unverified">Unverified</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="employer-cards-grid" data-admin-employers-cards style="margin-top:14px;">
+            <p>Loading employer cards...</p>
+          </div>
+        </div>
+
+        <div class="card hidden" data-admin-employer-detail-card>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h3 style="margin:0;" data-admin-emp-detail-title>Employer Inspection</h3>
+            <button class="btn btn-outline btn-sm" type="button" data-close-emp-detail>Close Details</button>
+          </div>
+          <div class="stack-gap" data-admin-emp-detail-body></div>
+        </div>
+
+        <div class="card">
+          <h3>Employer Accounts Table</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Employer &amp; Business</th>
+                  <th>Contact &amp; IDs</th>
+                  <th>Gigs &amp; QR Status</th>
+                  <th>Escrow &amp; Payments</th>
+                  <th>Verification</th>
+                  <th>Account</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody data-admin-employers-body>
+                <tr><td colspan="7">Loading employers...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Aadhaar-Only AI KYC Verification & Anti-Fraud Queue -->
+      <div class="hidden stack-gap" data-tab-panel="kyc">
+        <div class="card">
+          <h3>🪪 Aadhaar-Only AI KYC &amp; Anti-Fraud Queue</h3>
+          <div class="alert alert-info">
+            🤖 <strong>Automated Aadhaar AI Policy:</strong> Valid Aadhaar Cards matching Name, 12-Digit UID &amp; Mobile Phone are <strong>auto-approved by AI</strong> without Admin delay. Worker Resumes &amp; 30s–1m Skill Videos require <strong>NO Admin KYC review</strong>. Only flagged Aadhaar mismatches, duplicate fraud attempts, or Business docs appear here for review.
+          </div>
+          <div class="alert hidden" data-admin-kyc-feedback></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="kyc-filter-subject">Subject Type</label>
+              <select id="kyc-filter-subject" data-kyc-filter-subject>
+                <option value="">All (Workers &amp; Employers)</option>
+                <option value="worker">Workers Only</option>
+                <option value="employer">Employers Only</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="kyc-filter-status">Verification Status</label>
+              <select id="kyc-filter-status" data-kyc-filter-status>
+                <option value="">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="under_review">Under Review</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Verification Requests</h3>
+          <div class="item-list" data-kyc-requests-list>
+            <p>Loading KYC requests...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Verification History -->
+      <div class="hidden stack-gap" data-tab-panel="kyc-history">
+        <div class="card">
+          <h3>Platform KYC Verification History</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Subject</th>
+                  <th>Role</th>
+                  <th>Action</th>
+                  <th>Reason / Notes</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody data-admin-kyc-history>
+                <tr><td colspan="5">No verification activity yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Gig Management -->
+      <div class="hidden stack-gap" data-tab-panel="gigs">
+        <div class="card">
+          <h3>Gig Moderation &amp; Listing Controls</h3>
+          <div class="alert hidden" data-admin-gig-feedback></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Gig Title</th>
+                  <th>Employer</th>
+                  <th>Category &amp; City</th>
+                  <th>Wage</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody data-admin-gigs-body>
+                <tr><td colspan="6">Loading gigs...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. Financial Management -->
+      <div class="hidden stack-gap" data-tab-panel="financials">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Escrow Held</div>
+            <div class="stat-value" data-fin-escrow>₹0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Released Escrow</div>
+            <div class="stat-value" data-fin-released>₹0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Platform Commissions</div>
+            <div class="stat-value" data-fin-commissions>₹0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Shift Payouts Paid</div>
+            <div class="stat-value" data-fin-shift-payouts>₹0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Payment History</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Reference</th>
+                  <th>Gig</th>
+                  <th>Employer</th>
+                  <th>Worker</th>
+                  <th>Gross / Net</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody data-admin-payments-body>
+                <tr><td colspan="6">No payment records yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Escrow Records</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Payment Ref</th>
+                  <th>Action</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody data-admin-escrow-body>
+                <tr><td colspan="5">No escrow records yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Commission Records</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Payment Ref</th>
+                  <th>Gig</th>
+                  <th>Rate</th>
+                  <th>Commission Fee</th>
+                  <th>Net Worker</th>
+                </tr>
+              </thead>
+              <tbody data-admin-commissions-body>
+                <tr><td colspan="5">No commission records yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Worker &amp; Shift Payouts</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Payout Ref</th>
+                  <th>Worker</th>
+                  <th>Gig</th>
+                  <th>Gross / OT</th>
+                  <th>Commission</th>
+                  <th>Net Paid</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody data-admin-payouts-body>
+                <tr><td colspan="7">No worker payouts yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. Chat Reports & Activity Statistics -->
+      <div class="hidden stack-gap" data-tab-panel="chat-reports">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Conversations</div>
+            <div class="stat-value" data-chat-stat-convs>0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Messages Sent</div>
+            <div class="stat-value" data-chat-stat-msgs>0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Open Chat Reports</div>
+            <div class="stat-value" data-chat-stat-reports>0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Reported Messages &amp; Chat Complaints</h3>
+          <div class="alert hidden" data-admin-chat-feedback></div>
+          <div class="form-group">
+            <label for="chat-rep-filter">Filter Reports by Status</label>
+            <select id="chat-rep-filter" data-chat-report-filter>
+              <option value="">All Reports</option>
+              <option value="open">Open</option>
+              <option value="reviewed">Reviewed</option>
+              <option value="action_taken">Action Taken</option>
+              <option value="dismissed">Dismissed</option>
+            </select>
+          </div>
+          <div class="item-list" data-admin-chat-reports-list>
+            <p>Loading chat reports...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. Dispute Resolution -->
+      <div class="hidden stack-gap" data-tab-panel="disputes">
+        <div class="card">
+          <h3>File / Log Platform Dispute</h3>
+          <div class="alert hidden" data-admin-dispute-feedback></div>
+          <form data-admin-dispute-form>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="ad-cat">Category</label>
+                <select id="ad-cat" name="category">
+                  <option value="wage_dispute">Wage Dispute</option>
+                  <option value="attendance_dispute">Attendance Dispute</option>
+                  <option value="payment_hold">Payment Hold</option>
+                  <option value="safety_conduct">Safety &amp; Conduct</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="ad-subj">Subject</label>
+                <input id="ad-subj" name="subject" type="text" placeholder="e.g. Overtime hours mismatch" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="ad-desc">Dispute Description</label>
+              <textarea id="ad-desc" name="description" rows="2" placeholder="Describe details for investigation..." required></textarea>
+            </div>
+            <button class="btn btn-admin" type="submit">Log Dispute Case</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Active &amp; Resolved Disputes</h3>
+          <div class="item-list" data-admin-disputes-list>
+            <p>Loading disputes...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. Analytics & Reports -->
+      <div class="hidden stack-gap" data-tab-panel="analytics">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <h3>Platform Analytics &amp; Operational Report</h3>
+            <button class="btn btn-primary btn-sm" type="button" data-download-report-csv>Download Operational CSV Report</button>
+          </div>
+          <div class="stats-grid" style="margin-top:16px;">
+            <div class="stat-card">
+              <div class="stat-label">Applications / Accepted</div>
+              <div class="stat-value" data-ana-apps>0 / 0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Wage Negotiations</div>
+              <div class="stat-value" data-ana-negs>0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Monitored Shifts / Overtime</div>
+              <div class="stat-value" data-ana-shifts>0 / 0h</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Payment Volume</div>
+              <div class="stat-value" data-ana-volume>₹0</div>
+            </div>
+          </div>
+          <p data-ana-summary>Loading operational analytics...</p>
+        </div>
+      </div>
+
+      <!-- 11. Settings & Audit Logs -->
+      <div class="hidden stack-gap" data-tab-panel="settings">
+        <div class="card">
+          <h3>Platform Settings</h3>
+          <div class="alert hidden" data-admin-settings-feedback></div>
+          <form data-admin-settings-form>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="set-comm">Commission Rate (%)</label>
+                <input id="set-comm" name="commissionRatePercent" type="number" step="0.5" min="0" max="50" required>
+              </div>
+              <div class="form-group">
+                <label for="set-ot">Overtime Multiplier</label>
+                <input id="set-ot" name="overtimeMultiplier" type="number" step="0.1" min="1" max="5" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="set-qr">QR Token TTL (Minutes)</label>
+                <input id="set-qr" name="qrTokenTtlMinutes" type="number" min="1" max="1440" required>
+              </div>
+              <div class="form-group">
+                <label for="set-email">Support Email</label>
+                <input id="set-email" name="platformSupportEmail" type="email" required>
+              </div>
+            </div>
+            <button class="btn btn-admin" type="submit">Save Settings</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Admin Audit Logs</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Actor</th>
+                  <th>Target</th>
+                  <th>Details</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody data-admin-audit-logs-body>
+                <tr><td colspan="5">No audit logs recorded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12. Admin Profile -->
+      <div class="hidden" data-tab-panel="profile">
+        <div class="card">
+          <h3>Admin Account Settings</h3>
+          <p>Update your administrator name, phone, or password.</p>
+          <form data-profile-form>
+            <div class="alert hidden" data-profile-feedback></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="ap-fullname">Admin Full Name</label>
+                <input id="ap-fullname" name="fullName" type="text" required>
+              </div>
+              <div class="form-group">
+                <label for="ap-phone">Phone</label>
+                <input id="ap-phone" name="phone" type="tel">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="ap-cur-pw">Current Password (only to change)</label>
+                <input id="ap-cur-pw" name="currentPassword" type="password">
+              </div>
+              <div class="form-group">
+                <label for="ap-new-pw">New Password</label>
+                <input id="ap-new-pw" name="newPassword" type="password" placeholder="Min. 6 characters">
+              </div>
+            </div>
+            <button class="btn btn-admin" type="submit">Update Admin Profile</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; 2026 WorkBridge – Operations Admin</span>
+        <span class="status-badge" data-backend-status>
+          <span class="status-dot"></span>
+          <span class="status-text">Checking server...</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

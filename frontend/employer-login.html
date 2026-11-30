@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employer Login – WorkBridge</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/index.html">
+        <span class="brand-mark">WB</span>
+        <span>
+          WorkBridge
+          <span class="brand-tagline">Find Jobs. Hire Right.</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Open menu" title="Menu">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>
+      </button>
+
+      <nav class="main-nav" data-nav-menu>
+        <ul class="nav-links">
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/about.html">About Us</a></li>
+          <li><a href="/contact.html">Contact Us</a></li>
+        </ul>
+        <div class="portal-pills">
+          <a class="pill pill-worker" href="/worker-login.html">Worker Portal</a>
+          <a class="pill pill-employer" href="/employer-login.html">Employer Portal</a>
+          <a class="pill pill-admin" href="/admin-login.html">Admin</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-section">
+    <div class="container auth-wrapper">
+      <div class="auth-card portal-card employer">
+        <span class="portal-badge badge-employer">Employer Section</span>
+        <h1>Employer Login</h1>
+        <p class="auth-subtitle">Sign in to post temporary gigs, review applicants, issue QR attendance, and manage escrow.</p>
+
+        <form data-login-role="employer">
+          <div class="alert hidden" data-form-feedback></div>
+
+          <div class="form-group">
+            <label for="employer-login-email">Work Email</label>
+            <input id="employer-login-email" name="email" type="email" placeholder="hr@company.com" required>
+          </div>
+          <div class="form-group">
+            <label for="employer-login-password">Password</label>
+            <input id="employer-login-password" name="password" type="password" placeholder="Enter your password" required>
+          </div>
+          <div class="form-inline-between">
+            <label class="checkbox-line">
+              <input type="checkbox" name="remember">
+              <span>Remember me</span>
+            </label>
+            <a href="/forgot-password.html">Forgot password?</a>
+          </div>
+
+          <button class="btn btn-primary btn-block" type="submit">Sign In as Employer</button>
+        </form>
+
+        <div class="otp-panel hidden" data-otp-container>
+          <h3>Verify Account OTP</h3>
+          <div class="dev-otp-box hidden" data-dev-otp></div>
+          <form data-otp-verify-form>
+            <div class="alert hidden" data-otp-feedback></div>
+            <input type="hidden" name="email" data-otp-email>
+            <div class="form-group">
+              <label for="employer-login-otp">6-Digit OTP</label>
+              <input id="employer-login-otp" name="otp" type="text" maxlength="6" placeholder="Enter 6-digit OTP" required>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-primary" type="submit">Verify &amp; Enter Dashboard</button>
+              <button class="btn btn-outline" type="button" data-otp-resend>Resend OTP</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="form-footer">
+          <span>New business on WorkBridge? <a href="/employer-register.html">Register your company</a></span>
+          <span>Looking for jobs? <a href="/worker-login.html">Go to Worker Login</a></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; 2026 WorkBridge – Employer Portal</span>
+        <span class="status-badge" data-backend-status>
+          <span class="status-dot"></span>
+          <span class="status-text">Checking server...</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

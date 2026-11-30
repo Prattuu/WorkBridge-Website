@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Worker Dashboard – WorkBridge</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/index.html">
+        <span class="brand-mark">WB</span>
+        <span>
+          WorkBridge
+          <span class="brand-tagline">Worker &amp; Student Hub</span>
+        </span>
+      </a>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="lang-switch-group" aria-label="Language switch">
+          <button class="lang-btn active" type="button" data-lang-btn="en">EN</button>
+          <button class="lang-btn" type="button" data-lang-btn="hi">हिंदी</button>
+        </div>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Open menu" title="Menu">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>
+        </button>
+      </div>
+      <nav class="main-nav" data-nav-menu>
+        <ul class="nav-links">
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/contact.html">Support</a></li>
+        </ul>
+        <div class="portal-pills">
+          <span class="pill pill-worker">Worker Role</span>
+          <button class="btn btn-outline btn-sm" type="button" data-logout-btn>Logout</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container dashboard-shell">
+    <aside class="dash-sidebar">
+      <div class="dash-user-card">
+        <div class="avatar-row">
+          <img class="avatar-preview hidden" data-sidebar-avatar-img alt="Worker photo">
+          <div class="avatar-preview" data-sidebar-avatar-initials>WB</div>
+        </div>
+        <h3 data-user-display-name>Loading...</h3>
+        <p data-user-email></p>
+        <p data-user-phone style="font-size:0.82rem;margin-top:2px;"></p>
+        <p data-user-bio-preview style="font-size:0.8rem;margin-top:6px;color:var(--text-muted);line-height:1.35;">Bio: Tap My Profile below to add details</p>
+        <div style="margin-top:8px;">
+          <span class="status-chip chip-pending" data-user-rating-pill>⭐ New · 🔁 Return --</span>
+        </div>
+        <button class="btn btn-worker btn-sm btn-block" type="button" data-quick-nav="profile" style="margin-top:10px;" data-i18n="profile_edit_btn">✏️ My Profile (Edit)</button>
+      </div>
+      <nav class="dash-nav">
+        <button class="dash-tab-btn active" type="button" data-tab-target="overview" data-i18n="nav_home">🏠 Home &amp; Quick Actions</button>
+        <button class="dash-tab-btn" type="button" data-tab-target="gigs" data-i18n="nav_find_work">🔍 Find Work</button>
+        <button class="dash-tab-btn" type="button" data-tab-target="attendance" data-i18n="nav_scanner">📷 Scan QR (In / Out)</button>
+        <button class="dash-tab-btn" type="button" data-tab-target="skills" data-i18n="nav_skills">🎥 30s–1m Video &amp; Max 3 Skills</button>
+        <button class="dash-tab-btn" type="button" data-tab-target="vlogs" data-i18n="nav_vlogs">🎬 Worker Vlog &amp; ⭐ Ratings</button>
+        <button class="dash-tab-btn" type="button" data-tab-target="earnings" data-i18n="nav_wallet">💰 Wallet &amp; UPI Payout</button>
+        <button class="dash-tab-btn" type="button" data-tab-target="messages" data-i18n="nav_chat">💬 Chat <span class="unread-pill hidden" data-chat-unread-badge>0</span></button>
+        <button class="dash-tab-btn" type="button" data-tab-target="history" data-i18n="nav_applications">📋 My Applications &amp; Gigs</button>
+        <button class="dash-tab-btn" type="button" data-tab-target="documents" data-i18n="nav_documents">🪪 ID &amp; KYC</button>
+        <button class="dash-tab-btn" type="button" data-tab-target="profile" data-i18n="nav_profile">👤 My Profile</button>
+        <button class="dash-tab-btn detailed-only" type="button" data-tab-target="shifts" data-i18n="nav_shifts">⏱️ Live Shift Timer</button>
+        <button class="dash-tab-btn detailed-only" type="button" data-tab-target="negotiations" data-i18n="nav_negotiations">🤝 Wage Talks (Pay Offers)</button>
+        <button class="dash-tab-btn detailed-only" type="button" data-tab-target="availability" data-i18n="nav_availability">🟢 Availability</button>
+        <button class="dash-tab-btn detailed-only" type="button" data-tab-target="settings" data-i18n="nav_settings">⚙️ Account Settings</button>
+      </nav>
+    </aside>
+
+    <section class="dash-main">
+      <div class="dash-topbar">
+        <div>
+          <h1>Worker &amp; Student Hub</h1>
+          <p>Simple buttons for jobs, instant gigs, 30s–1m skill check, QR scanner &amp; UPI wallet.</p>
+        </div>
+        <div class="card-actions" style="align-items:center;">
+          <button class="btn btn-worker btn-sm" type="button" data-quick-scanner-launch>📷 Scan Work QR</button>
+          <span class="portal-badge badge-worker" data-availability-badge>Availability: Available</span>
+          <span class="portal-badge badge-admin" data-kyc-badge>KYC: Not Submitted</span>
+        </div>
+      </div>
+
+      <div class="ux-mode-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong data-i18n="ux_mode_label">View Mode:</strong>
+          <div class="mode-pill-group">
+            <button class="mode-pill-btn worker-accent active" type="button" data-ux-mode-btn="simple" data-i18n="mode_simple">✨ Simple View</button>
+            <button class="mode-pill-btn worker-accent" type="button" data-ux-mode-btn="detailed" data-i18n="mode_detailed">📋 Full Detail</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong data-i18n="role_label">I am a:</strong>
+          <div class="mode-pill-group" data-worker-mode-switch>
+            <button class="mode-pill-btn worker-accent active" type="button" data-set-user-mode="worker" data-i18n="role_worker">🛠️ Worker / Helper</button>
+            <button class="mode-pill-btn worker-accent" type="button" data-set-user-mode="student" data-i18n="role_student">🎓 Student</button>
+            <button class="mode-pill-btn worker-accent" type="button" data-set-user-mode="freelancer" data-i18n="role_freelancer">💻 Freelancer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. Overview / Home & Quick Actions Tab -->
+      <div class="stack-gap" data-tab-panel="overview">
+        <!-- Thank You & Post-Work Rating Celebration Banner (shown on punch-out) -->
+        <div class="thankyou-banner hidden" data-worker-thankyou-banner>
+          <div>
+            <h3 style="margin:0;">🎉 Thank You for Completing Your Work!</h3>
+            <p style="margin:4px 0 0;" data-worker-thankyou-text>Payment has been released to your Wallet. Please share a Star &amp; Return Rating for your employer!</p>
+          </div>
+          <button class="btn btn-worker btn-sm" type="button" data-quick-nav="vlogs">⭐ Rate Employer Now</button>
+        </div>
+
+        <!-- Active Live Work Timer Banner on Home (Appears when Punched In) -->
+        <div class="card hidden" data-worker-home-timer-card style="border:2px solid #0d9488;background:linear-gradient(135deg,#f0fdfa,#eff6ff);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <h3 style="margin:0;" data-worker-home-timer-title>⏱️ Live Work Timer Active</h3>
+              <p style="margin:4px 0 0;" data-worker-home-timer-meta></p>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-outline btn-sm" type="button" data-complete-shift-timer="" data-worker-home-sim-btn>⏰ Simulate Shift End</button>
+              <button class="btn btn-worker btn-sm" type="button" data-quick-scanner-launch>🔴 Punch-Out Scanner</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prominent Worker Scanner Hero Banner (NO QR shown on Worker side — ONLY Scanner!) -->
+        <div class="scanner-hero">
+          <div style="max-width:620px;">
+            <h2 data-i18n="scanner_hero_title">📷 Ready to Start or Finish Work? Open Your Scanner</h2>
+            <p data-worker-home-scanner-sub data-i18n="scanner_hero_sub">Scan Employer's QR or enter the Barcode ID under it: Punch-In starts timer, Punch-Out auto-pays to Wallet!</p>
+          </div>
+          <button class="btn-scanner-cta" type="button" data-quick-scanner-launch data-i18n="scanner_hero_btn">📷 Open Scanner (In / Out)</button>
+        </div>
+
+        <!-- Quick Action Tiles (Simple & Clear) -->
+        <div class="quick-tiles-grid">
+          <button class="quick-tile" type="button" data-quick-nav="gigs">
+            <span class="quick-tile-icon teal">🔍</span>
+            <span>
+              <span class="quick-tile-title" data-i18n="tile_find_work">Find Work</span>
+              <span class="quick-tile-sub" data-i18n="tile_find_work_sub">Nearby, Online, Part / Full-Time</span>
+            </span>
+          </button>
+          <button class="quick-tile" type="button" data-quick-instant-gigs>
+            <span class="quick-tile-icon rose">⚡</span>
+            <span>
+              <span class="quick-tile-title" data-i18n="tile_instant">Instant Job Now</span>
+              <span class="quick-tile-sub" data-i18n="tile_instant_sub">Urgent rider &amp; helper shifts</span>
+            </span>
+          </button>
+          <button class="quick-tile" type="button" data-quick-nav="skills">
+            <span class="quick-tile-icon purple">🎥</span>
+            <span>
+              <span class="quick-tile-title" data-i18n="tile_skill_video">30s–1m Skill Check</span>
+              <span class="quick-tile-sub" data-i18n="tile_skill_video_sub">Show skill &amp; pick max 3 skills</span>
+            </span>
+          </button>
+          <button class="quick-tile" type="button" data-quick-nav="earnings">
+            <span class="quick-tile-icon green">💰</span>
+            <span>
+              <span class="quick-tile-title" data-i18n="tile_wallet">Wallet &amp; UPI</span>
+              <span class="quick-tile-sub" data-i18n="tile_wallet_sub">Escrow release &amp; withdraw</span>
+            </span>
+          </button>
+          <button class="quick-tile detailed-only" type="button" data-quick-nav="history">
+            <span class="quick-tile-icon">📋</span>
+            <span>
+              <span class="quick-tile-title" data-i18n="tile_gigs">My Gigs Section</span>
+              <span class="quick-tile-sub" data-i18n="tile_gigs_sub">Hired &amp; applied gigs tracker</span>
+            </span>
+          </button>
+          <button class="quick-tile detailed-only" type="button" data-quick-nav="vlogs">
+            <span class="quick-tile-icon amber">⭐</span>
+            <span>
+              <span class="quick-tile-title">Vlog &amp; Star Ratings</span>
+              <span class="quick-tile-sub">Share work vlog &amp; rate employer</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Find Work Higher Up: Live Jobs & Instant Preview Right on Home -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <h3 style="margin:0;" data-i18n="home_jobs_title">🔥 Live Gigs &amp; Instant Work Near You</h3>
+              <p style="margin:2px 0 0;font-size:0.86rem;">Tap any job to apply directly, or click "All Jobs &amp; Filters" to search by category.</p>
+            </div>
+            <button class="btn btn-worker btn-sm" type="button" data-quick-nav="gigs">All Jobs &amp; Filters →</button>
+          </div>
+          <div class="filter-chip-row" data-home-job-chips>
+            <button class="filter-chip active" type="button" data-home-cat="">All Jobs</button>
+            <button class="filter-chip urgent" type="button" data-home-cat="instant">⚡ Instant Now</button>
+            <button class="filter-chip" type="button" data-home-cat="unskilled">🧹 Unskilled</button>
+            <button class="filter-chip" type="button" data-home-cat="semi_skilled">🛵 Semi-Skilled</button>
+            <button class="filter-chip" type="button" data-home-cat="skilled">🔧 Skilled</button>
+            <button class="filter-chip" type="button" data-home-cat="online_freelancing">💻 Online</button>
+          </div>
+          <div class="item-list" data-home-gigs-preview>
+            <p>Loading live jobs...</p>
+          </div>
+        </div>
+
+        <!-- Pending Ratings Prompt (Shown right on Home when completed work needs Star + Return Rating) -->
+        <div class="card hidden" data-home-pending-ratings>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h3 style="margin:0;">⭐ Completed Work — Rate Your Employer (Star + Return Rating)</h3>
+            <button class="btn btn-outline btn-sm" type="button" data-quick-nav="vlogs">Rate Now →</button>
+          </div>
+          <div class="item-list" data-home-pending-ratings-list></div>
+        </div>
+
+        <div class="stats-grid detailed-only" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+          <div class="stat-card">
+            <div class="stat-label">Wallet Balance</div>
+            <div class="stat-value" data-stat-wallet>₹0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Earnings</div>
+            <div class="stat-value" data-stat-earnings>₹0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">My Star / Return</div>
+            <div class="stat-value" data-stat-rating>⭐ New</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active Applications</div>
+            <div class="stat-value" data-stat-apps>0</div>
+          </div>
+        </div>
+
+        <div class="wb-chatbot-banner">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <h3 style="margin:0;">🤖 WorkBridge Saathi — Quick Help Chatbot (EN / हिंदी)</h3>
+            </div>
+            <span class="status-chip chip-ok">Assistant</span>
+          </div>
+          <div data-worker-chatbot-inline></div>
+        </div>
+
+        <div class="card detailed-only">
+          <h3>✅ Quick Readiness Checklist (<span data-stat-completion>0%</span>)</h3>
+          <div class="progress-track">
+            <div class="progress-fill" data-completion-bar style="width: 0%;"></div>
+          </div>
+          <p data-worker-summary>Loading worker profile summary...</p>
+          <ul class="checklist" data-profile-checklist></ul>
+        </div>
+      </div>
+
+      <!-- 2. Personal Profile & Photo Tab -->
+      <div class="hidden stack-gap" data-tab-panel="profile">
+        <div class="card">
+          <h3>Profile Photo</h3>
+          <form data-photo-form>
+            <div class="alert hidden" data-photo-feedback></div>
+            <div class="avatar-row">
+              <img class="avatar-preview hidden" data-main-avatar-img alt="Profile photo">
+              <div class="avatar-preview" data-main-avatar-initials>WB</div>
+              <div style="flex: 1; min-width: 220px;">
+                <label for="worker-photo-input">Upload JPG, PNG, or WebP (max 5 MB)</label>
+                <input id="worker-photo-input" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+              </div>
+              <button class="btn btn-worker" type="submit">Upload Photo</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Personal Information (Name, Phone &amp; Bio)</h3>
+          <form data-worker-profile-form>
+            <div class="alert hidden" data-worker-profile-feedback></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="w-full-name">Full Name (नाम)</label>
+                <input id="w-full-name" name="fullName" type="text" required>
+              </div>
+              <div class="form-group">
+                <label for="w-phone">Mobile Number (फोन नंबर)</label>
+                <input id="w-phone" name="phone" type="tel">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="w-primary-skill">Primary Trade / Role</label>
+                <input id="w-primary-skill" name="primarySkill" type="text" placeholder="e.g. Makeup Artist, Rider, Helper">
+              </div>
+              <div class="form-group">
+                <label for="w-city">City</label>
+                <input id="w-city" name="city" type="text">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="w-bio">Short Bio (Shown under your photo)</label>
+              <textarea id="w-bio" name="bio" placeholder="Write 1–2 simple lines about your work experience..."></textarea>
+            </div>
+            <div class="detailed-only">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="w-dob">Date of Birth</label>
+                  <input id="w-dob" name="dateOfBirth" type="date">
+                </div>
+                <div class="form-group">
+                  <label for="w-gender">Gender</label>
+                  <select id="w-gender" name="gender">
+                    <option value="">Select</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                    <option value="prefer_not_to_say">Prefer not to say</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="w-address">Street Address</label>
+                  <input id="w-address" name="address" type="text" placeholder="House/Street/Locality">
+                </div>
+                <div class="form-group">
+                  <label for="w-state">State</label>
+                  <input id="w-state" name="state" type="text">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="w-pincode">PIN / Postal Code</label>
+                  <input id="w-pincode" name="pincode" type="text">
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="w-daily-rate">Min. Daily Rate (₹)</label>
+                    <input id="w-daily-rate" name="dailyRateMin" type="number" min="0" step="10" placeholder="700">
+                  </div>
+                  <div class="form-group">
+                    <label for="w-hourly-rate">Min. Hourly Rate (₹)</label>
+                    <input id="w-hourly-rate" name="hourlyRateMin" type="number" min="0" step="5" placeholder="120">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-worker" type="submit">Save My Profile</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 3. Skills, 30s-1m Skill Verification Video & Easy Picker Tab -->
+      <div class="hidden stack-gap" data-tab-panel="skills">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <h3 style="margin:0;">🏅 Choose Your Top 3 Skills (1-Tap Easy Picker)</h3>
+              <p style="margin:4px 0 0;">Tap a category &amp; pick up to 3 skills — no typing needed!</p>
+            </div>
+            <span class="portal-badge badge-worker" data-skill-limit-badge>0 / 3 Skills Used</span>
+          </div>
+
+          <div class="skill-slot-meter" data-skill-slot-meter>
+            <div class="skill-slot-pill">Slot 1: Empty</div>
+            <div class="skill-slot-pill">Slot 2: Empty</div>
+            <div class="skill-slot-pill">Slot 3: Empty</div>
+          </div>
+
+          <!-- Easy 1-Tap Category Skill Selector -->
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;">
+            <div class="filter-chip-row" data-skill-preset-cats>
+              <button class="filter-chip active" type="button" data-skill-preset-cat="semi_skilled">🛵 Semi-Skilled</button>
+              <button class="filter-chip" type="button" data-skill-preset-cat="unskilled">🧹 Unskilled</button>
+              <button class="filter-chip" type="button" data-skill-preset-cat="skilled">🔧 Skilled</button>
+              <button class="filter-chip" type="button" data-skill-preset-cat="online_freelancing">💻 Online / Freelance</button>
+            </div>
+            <div class="filter-chip-row" data-skill-preset-chips style="margin-top:10px;"></div>
+          </div>
+
+          <form data-skill-form>
+            <div class="alert hidden" data-skill-feedback></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="sk-name">Or Type Any Custom Skill</label>
+                <input id="sk-name" name="skillName" type="text" placeholder="e.g. Bridal Makeup, Bike Delivery, Kitchen Helper" required>
+              </div>
+              <div class="form-group">
+                <label for="sk-level">Skill Level</label>
+                <select id="sk-level" name="proficiencyLevel">
+                  <option value="beginner">Beginner (New)</option>
+                  <option value="intermediate" selected>Good (Intermediate)</option>
+                  <option value="expert">Expert</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group detailed-only">
+              <label for="sk-years">Years of Experience</label>
+              <input id="sk-years" name="yearsExperience" type="number" min="0" max="50" step="0.5" value="1">
+            </div>
+            <button class="btn btn-worker btn-sm" type="submit" data-add-skill-btn>Add Skill (Max 3)</button>
+          </form>
+          <div class="item-list" data-skills-list></div>
+        </div>
+
+        <div class="card">
+          <h3>🎥 30s–1m Skill Verification Video (Auto Skill Keywords)</h3>
+          <p>Show your real work (cooking, makeup, riding, repair, or explain your work style) in <strong>30 seconds to 1 minute</strong>. We automatically assign searchable keywords!</p>
+          <div class="alert hidden" data-skill-video-feedback></div>
+
+          <div class="video-recorder-box">
+            <video class="video-preview-el hidden" data-video-recorder-preview playsinline muted></video>
+            <video class="video-preview-el hidden" data-video-recorded-playback controls playsinline></video>
+            <div class="video-timer-track">
+              <div class="video-timer-fill" data-video-timer-fill></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <strong data-video-timer-label>00:00 / 01:00 (Target: 30s – 1 min)</strong>
+              <div class="card-actions" style="margin:0;">
+                <button class="btn btn-outline btn-sm" type="button" data-start-camera-rec>📹 Record 30s–1m Live</button>
+                <button class="btn btn-admin btn-sm hidden" type="button" data-stop-camera-rec>⏹️ Stop Recording</button>
+                <button class="btn btn-outline btn-sm hidden" type="button" data-reset-camera-rec>🔄 Retake</button>
+              </div>
+            </div>
+          </div>
+
+          <form data-skill-video-form>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="sv-title">What work is shown in this video?</label>
+                <input id="sv-title" name="title" type="text" placeholder="e.g. Bridal Makeup &amp; Hair Demo / Cafe Barista" required>
+              </div>
+              <div class="form-group">
+                <label for="sv-cat">Work Category</label>
+                <select id="sv-cat" name="coreCategory">
+                  <option value="semi_skilled">Semi-Skilled (Makeup, Cafe, Delivery)</option>
+                  <option value="unskilled">Unskilled (Helper, Cleaning, Dog Walk)</option>
+                  <option value="skilled">Skilled (Electrician, Plumber, Repair)</option>
+                  <option value="online_freelancing">Online / Freelancing (Design, Data, Tutor)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="sv-file">Or Upload 30s–1m Video File (MP4/WebM/MOV)</label>
+                <input id="sv-file" name="video" type="file" accept="video/mp4,video/webm,video/quicktime,video/ogg">
+              </div>
+              <div class="form-group">
+                <label for="sv-duration">Video Length (Seconds: 30–60)</label>
+                <input id="sv-duration" name="durationSeconds" type="number" min="30" max="60" value="40" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="sv-desc">Describe what you showed or spoke in the video</label>
+              <textarea id="sv-desc" name="description" rows="2" placeholder="Example: Showed fast bridal makeup look, clean brush kit, 2 years experience..."></textarea>
+            </div>
+            <button class="btn btn-worker" type="submit">Save 30s–1m Skill Video</button>
+          </form>
+
+          <div class="item-list" data-skill-videos-list>
+            <p>No 30s–1m skill video uploaded yet.</p>
+          </div>
+        </div>
+
+        <div class="card detailed-only">
+          <h3>Education Details</h3>
+          <form data-education-form>
+            <div class="alert hidden" data-education-feedback></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="edu-inst">School / Institute</label>
+                <input id="edu-inst" name="institution" type="text" placeholder="ITI / High School / College" required>
+              </div>
+              <div class="form-group">
+                <label for="edu-qual">Qualification / Certificate</label>
+                <input id="edu-qual" name="qualification" type="text" placeholder="e.g. 10th Pass, 12th Pass, Diploma" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="edu-field">Field of Study</label>
+                <input id="edu-field" name="fieldOfStudy" type="text" placeholder="Optional">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="edu-start">Start Year</label>
+                  <input id="edu-start" name="startYear" type="number" min="1970" max="2030" placeholder="2020">
+                </div>
+                <div class="form-group">
+                  <label for="edu-end">End Year</label>
+                  <input id="edu-end" name="endYear" type="number" min="1970" max="2035" placeholder="2022">
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-worker btn-sm" type="submit">Add Education</button>
+          </form>
+          <div class="item-list" data-education-list></div>
+        </div>
+
+        <div class="card detailed-only">
+          <h3>Work Experience</h3>
+          <form data-experience-form>
+            <div class="alert hidden" data-experience-feedback></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="exp-title">Job Title</label>
+                <input id="exp-title" name="jobTitle" type="text" placeholder="e.g. Delivery Partner" required>
+              </div>
+              <div class="form-group">
+                <label for="exp-company">Company / Employer</label>
+                <input id="exp-company" name="companyName" type="text" placeholder="Company name" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="exp-start">Start Date</label>
+                <input id="exp-start" name="startDate" type="date">
+              </div>
+              <div class="form-group">
+                <label for="exp-end">End Date</label>
+                <input id="exp-end" name="endDate" type="date">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="checkbox-line">
+                <input type="checkbox" name="isCurrent">
+                <span>Currently working here</span>
+              </label>
+            </div>
+            <div class="form-group">
+              <label for="exp-desc">Summary of Responsibilities</label>
+              <textarea id="exp-desc" name="description" placeholder="Tasks handled, shifts completed..."></textarea>
+            </div>
+            <button class="btn btn-worker btn-sm" type="submit">Add Experience</button>
+          </form>
+          <div class="item-list" data-experience-list></div>
+        </div>
+      </div>
+
+      <!-- 4. Aadhaar-Only AI KYC & Employer Resume Tab -->
+      <div class="hidden stack-gap" data-tab-panel="documents">
+        <div class="card">
+          <h3>🪪 Aadhaar Card KYC &amp; Anti-Fraud Status</h3>
+          <p data-kyc-status-text>Only your <strong>Aadhaar Card</strong> needs KYC verification (Resumes &amp; 30s–1m Skill Videos go live instantly for Employers). 1 Aadhaar + 1 Phone = 1 Account to stop fraud.</p>
+          <div class="alert alert-error hidden" data-worker-kyc-rejection></div>
+          <p><small data-worker-kyc-meta></small></p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card aadhaar-ai-box">
+            <h3>🤖 Aadhaar AI Instant Verification (No Admin Wait)</h3>
+            <p style="font-size:0.86rem;color:var(--text-muted);margin-top:4px;">AI checks your Aadhaar photo against your <strong>Name</strong>, <strong>12-Digit Number</strong>, and <strong>Mobile Number</strong>, and blocks duplicate Aadhaar/Phone fraud.</p>
+            <form data-aadhaar-ai-form>
+              <div class="alert hidden" data-aadhaar-ai-feedback></div>
+              <div class="form-group">
+                <label for="aadh-name">Full Name (as on Aadhaar)</label>
+                <input id="aadh-name" name="fullName" type="text" placeholder="Enter your full name" required data-aadhaar-name>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="aadh-num">12-Digit Aadhaar Number</label>
+                  <input id="aadh-num" name="aadhaarNumber" type="text" maxlength="14" placeholder="e.g. 2345 6789 0123" required>
+                </div>
+                <div class="form-group">
+                  <label for="aadh-phone">Registered Mobile Number</label>
+                  <input id="aadh-phone" name="phone" type="tel" placeholder="10-digit phone" required data-aadhaar-phone>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="aadh-file">Upload Aadhaar Card Photo / PDF (max 5 MB)</label>
+                <input id="aadh-file" name="aadhaarCard" type="file" accept=".pdf,image/*" required>
+              </div>
+              <button class="btn btn-worker btn-block" type="submit">🤖 Verify My Aadhaar with AI</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>📄 Upload Resume (For Employers to Hire You)</h3>
+            <p style="font-size:0.86rem;color:var(--text-muted);margin-top:4px;">Employers inspect your Resume + 30s–1m Skill Video before clicking <strong>Hire</strong>. No Admin KYC wait needed for Resumes!</p>
+            <form data-resume-form>
+              <div class="alert hidden" data-resume-feedback></div>
+              <p data-current-resume>No resume uploaded yet.</p>
+              <div class="form-group">
+                <label for="resume-file">Resume File (PDF/DOC/DOCX/Image, max 5 MB)</label>
+                <input id="resume-file" name="resume" type="file" accept=".pdf,.doc,.docx,image/*" required>
+              </div>
+              <button class="btn btn-primary btn-block" type="submit">Upload Resume for Hiring</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card detailed-only">
+          <h3>Fallback Manual Government ID Upload</h3>
+          <form data-gov-id-form>
+            <div class="alert hidden" data-gov-id-feedback></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="gov-id-name">ID Document Type</label>
+                <select id="gov-id-name" name="documentName" required>
+                  <option value="Aadhaar Card">Aadhaar Card</option>
+                  <option value="PAN Card">PAN Card</option>
+                  <option value="Driving License">Driving License</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="gov-id-number">Document Number (Stored Masked)</label>
+                <input id="gov-id-number" name="documentNumber" type="text" placeholder="e.g. 123456789012" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="gov-id-file">Document File (PDF/Image, max 5 MB)</label>
+              <input id="gov-id-file" name="document" type="file" accept=".pdf,image/*" required>
+            </div>
+            <button class="btn btn-outline btn-sm" type="submit">Submit Manual ID for Admin Review</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Uploaded Documents</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Document Name</th>
+                  <th>Number</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody data-documents-body>
+                <tr><td colspan="5">No documents uploaded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card detailed-only">
+          <h3>KYC Verification History</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Details / Reason</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody data-worker-kyc-logs>
+                <tr><td colspan="3">No KYC verification history yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Availability Status Tab -->
+      <div class="hidden stack-gap" data-tab-panel="availability">
+        <div class="card">
+          <h3>Availability Status</h3>
+          <form data-availability-form>
+            <div class="alert hidden" data-availability-feedback></div>
+            <div class="form-group">
+              <label class="checkbox-line">
+                <input type="checkbox" name="isAvailable" id="avail-toggle" checked>
+                <span>Available for new temporary gig shifts</span>
+              </label>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="avail-shift">Preferred Shift</label>
+                <select id="avail-shift" name="preferredShift">
+                  <option value="flexible">Flexible</option>
+                  <option value="morning">Morning</option>
+                  <option value="afternoon">Afternoon</option>
+                  <option value="night">Night</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="avail-days">Available Days</label>
+                <input id="avail-days" name="daysAvailable" type="text" placeholder="Mon,Tue,Wed,Thu,Fri,Sat">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="avail-notes">Availability Notes</label>
+              <input id="avail-notes" name="notes" type="text" placeholder="e.g. Ready for immediate dispatch within 10 km">
+            </div>
+            <button class="btn btn-worker" type="submit">Update Availability</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 6. My Applications & Job History Tab (My Gigs Section) -->
+      <div class="hidden stack-gap" data-tab-panel="history">
+        <div class="card">
+          <h3>📋 My Applications &amp; Hired Gigs</h3>
+          <div class="alert hidden" data-my-apps-feedback></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Gig Title</th>
+                  <th>Employer</th>
+                  <th>Location</th>
+                  <th>Expected Wage</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody data-my-apps-body>
+                <tr><td colspan="6">No applications submitted yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card detailed-only">
+          <h3>Worker Job History</h3>
+          <p data-job-history-note>Loading job history...</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Gig Title</th>
+                  <th>Employer</th>
+                  <th>Wage</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody data-job-history-body>
+                <tr><td colspan="5">No job applications or completed shifts yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. Dynamic QR Attendance Tab -->
+      <div class="hidden stack-gap" data-tab-panel="attendance">
+        <div class="stats-grid detailed-only">
+          <div class="stat-card">
+            <div class="stat-label">Assigned Gigs</div>
+            <div class="stat-value" data-att-assigned>0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active Check-Ins</div>
+            <div class="stat-value" data-att-active>0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Completed Shifts</div>
+            <div class="stat-value" data-att-completed>0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Minutes Logged</div>
+            <div class="stat-value" data-att-minutes>0</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>📷 Worker Attendance Scanner (Scan QR or Enter Barcode ID)</h3>
+            <p style="font-size:0.86rem;color:var(--text-muted);margin-top:4px;">Ask your Employer to show their QR or Barcode. Scan with Option 1 OR enter the short Barcode ID under their QR in Option 2, then press <strong>Punch In</strong> or <strong>Punch Out</strong>.</p>
+            <div class="alert hidden" data-worker-att-feedback></div>
+            <div class="alert alert-info hidden" data-worker-active-checkin></div>
+            <div class="escrow-stepper detailed-only" data-worker-escrow-stepper>
+              <div class="escrow-step done"><span class="escrow-step-num">1</span><small>Employer Pre-Pays</small></div>
+              <div class="escrow-step done"><span class="escrow-step-num">2</span><small>Held in Escrow</small></div>
+              <div class="escrow-step"><span class="escrow-step-num">3</span><small>QR Punch-In</small></div>
+              <div class="escrow-step"><span class="escrow-step-num">4</span><small>QR Punch-Out &amp; Paid</small></div>
+            </div>
+            <div style="margin-bottom:14px;padding:12px;border-radius:10px;background:#f8fafc;border:1px solid var(--border);">
+              <strong>Option 1: Camera QR / Barcode Scanner</strong>
+              <video class="video-preview-el hidden" data-qr-camera-video playsinline muted style="margin-top:8px;"></video>
+              <div class="card-actions" style="margin-top:8px;">
+                <button class="btn btn-worker" type="button" data-start-qr-camera>📷 Open Camera Scanner</button>
+                <button class="btn btn-outline btn-sm hidden" type="button" data-stop-qr-camera>Stop Camera</button>
+              </div>
+            </div>
+            <form data-worker-attendance-form>
+              <input type="hidden" id="wa-action" name="action" value="punch_in">
+              <div class="form-group">
+                <label for="wa-token"><strong>Option 2:</strong> Enter Barcode ID / Code printed under Employer's QR</label>
+                <input id="wa-token" name="token" type="text" placeholder="e.g. WBQR-1-IN-A4F2" required>
+              </div>
+              <div class="form-group detailed-only">
+                <label for="wa-gig">Shift Gig (Auto-detect if blank)</label>
+                <select id="wa-gig" name="gigId" data-worker-att-gig>
+                  <option value="">Auto-detect from QR / Barcode</option>
+                </select>
+              </div>
+              <div class="form-group detailed-only">
+                <label for="wa-notes">Shift Notes (Optional)</label>
+                <input id="wa-notes" name="notes" type="text" placeholder="e.g. Arrived at Gate 2 supervisor desk">
+              </div>
+              <div class="big-action-duo" style="margin-top: 12px;">
+                <button class="btn btn-worker" type="button" data-worker-punch-btn="punch_in">🟢 Punch In (Start Work)</button>
+                <button class="btn btn-primary" type="button" data-worker-punch-btn="punch_out">🔴 Punch Out (Get Paid)</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Hired Gigs Ready for QR Scan</h3>
+            <div class="item-list" data-worker-hired-gigs>
+              <p>No hired shifts assigned yet.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>My Shift Attendance History</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Gig Shift</th>
+                  <th>Employer</th>
+                  <th>Punch In</th>
+                  <th>Punch Out</th>
+                  <th>Duration</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody data-worker-att-history-body>
+                <tr><td colspan="6">No attendance shifts recorded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card detailed-only">
+          <h3>Attendance Verification Logs</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Event</th>
+                  <th>Gig</th>
+                  <th>Details</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody data-worker-att-logs-body>
+                <tr><td colspan="4">No attendance events logged yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7B. Shift Monitoring & Live Shift Timer Tab -->
+      <div class="hidden stack-gap" data-tab-panel="shifts">
+        <div class="alert alert-info">
+          <strong>⏱️ What is Live Shift Timer?</strong> When you scan the employer's <strong>Punch-In QR code</strong>, this live clock automatically starts counting your exact work hours &amp; overtime. When you scan <strong>Punch-Out QR</strong>, it stops and calculates your exact payout!
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Active Shift Timer</div>
+            <div class="stat-value" data-worker-active-timer>--:--:--</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Worked / Overtime Hours</div>
+            <div class="stat-value" data-worker-shift-hours>0h</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Eligible for Payout</div>
+            <div class="stat-value" data-worker-shift-eligible>₹0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Shift Payouts Received</div>
+            <div class="stat-value" data-worker-shift-paid>₹0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Active &amp; Completed Shift Monitoring</h3>
+          <div class="item-list" data-worker-shifts-list>
+            <p>No monitored shifts yet. Punch in with a shift QR code to start your live shift timer.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Worker Shift Payout History</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Payout Ref</th>
+                  <th>Gig &amp; Employer</th>
+                  <th>Gross</th>
+                  <th>Overtime</th>
+                  <th>Commission</th>
+                  <th>Net Paid</th>
+                  <th>Paid At</th>
+                </tr>
+              </thead>
+              <tbody data-worker-payout-records-body>
+                <tr><td colspan="7">No shift payouts released yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. Earnings Overview, Wallet & Payout Method Tab -->
+      <div class="hidden stack-gap" data-tab-panel="earnings">
+        <div class="stats-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+          <div class="stat-card">
+            <div class="stat-label">Wallet Balance (Ready)</div>
+            <div class="stat-value" data-wallet-balance>₹0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Held Safely in Escrow</div>
+            <div class="stat-value" data-earn-pending>₹0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Net Earnings</div>
+            <div class="stat-value" data-earn-total>₹0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Completed Payouts</div>
+            <div class="stat-value" data-earn-count>0</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h3 style="margin:0;">🏦 Payout Method (UPI / Bank)</h3>
+              <span class="status-chip chip-pending" data-payout-method-badge>Not Set Up</span>
+            </div>
+            <p data-payout-method-summary>Add your UPI ID or Bank Account so escrow payouts reach you smoothly after Punch-Out.</p>
+            <form data-payout-method-form>
+              <div class="alert hidden" data-payout-method-feedback></div>
+              <div class="form-group">
+                <label for="pm-type">Receive Money Via</label>
+                <select id="pm-type" name="methodType">
+                  <option value="upi">UPI (GPay / PhonePe / Paytm)</option>
+                  <option value="bank_account">Bank Account (IMPS / NEFT)</option>
+                </select>
+              </div>
+              <div class="form-group" data-pm-upi-group>
+                <label for="pm-upi">UPI ID</label>
+                <input id="pm-upi" name="upiId" type="text" placeholder="e.g. ravi@okaxis">
+              </div>
+              <div class="hidden" data-pm-bank-group>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="pm-holder">Account Holder Name</label>
+                    <input id="pm-holder" name="accountHolderName" type="text" placeholder="Full name on bank account">
+                  </div>
+                  <div class="form-group">
+                    <label for="pm-bank">Bank Name</label>
+                    <input id="pm-bank" name="bankName" type="text" placeholder="SBI / HDFC / ICICI">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="pm-acc">Account Number</label>
+                    <input id="pm-acc" name="accountNumber" type="text" placeholder="Enter account number">
+                  </div>
+                  <div class="form-group">
+                    <label for="pm-ifsc">IFSC Code</label>
+                    <input id="pm-ifsc" name="ifscCode" type="text" placeholder="SBIN0001234">
+                  </div>
+                </div>
+              </div>
+              <button class="btn btn-worker btn-block" type="submit">Save Payout Method</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>💸 Withdraw Wallet Balance</h3>
+            <p>Escrow releases into your Wallet right after you scan Punch-Out QR. Transfer to your UPI/Bank anytime.</p>
+            <form data-withdraw-form>
+              <div class="alert hidden" data-withdraw-feedback></div>
+              <div class="form-group">
+                <label for="wd-amount">Amount to Withdraw (₹)</label>
+                <input id="wd-amount" name="amount" type="number" min="1" step="1" placeholder="e.g. 500" required>
+              </div>
+              <button class="btn btn-primary btn-block" type="submit">Transfer to My UPI / Bank</button>
+            </form>
+            <div class="item-list" data-withdrawals-list style="margin-top:8px;">
+              <small>No withdrawals yet.</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Payout History</h3>
+          <p data-earnings-note>Loading earnings...</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Reference</th>
+                  <th>Gig</th>
+                  <th>Gross</th>
+                  <th>Commission</th>
+                  <th>Net Payout</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody data-earnings-body>
+                <tr><td colspan="6">No payouts recorded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card detailed-only">
+          <h3>Worker Transaction History</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Entry Type</th>
+                  <th>Direction</th>
+                  <th>Amount</th>
+                  <th>Description</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody data-worker-transactions-body>
+                <tr><td colspan="5">No financial transactions recorded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8B. Find Gigs & Job Matching Tab -->
+      <div class="hidden stack-gap" data-tab-panel="gigs">
+        <div class="card">
+          <h3>🔍 Find Work — Pick Category &amp; Duration</h3>
+          <div class="core-cat-grid" data-worker-core-cats>
+            <button class="core-cat-card" type="button" data-filter-core-cat="unskilled">
+              <span class="core-cat-emoji">🧹</span>
+              <span class="core-cat-title">Unskilled</span>
+              <span class="core-cat-desc">Helper, Dog Walk, Cleaning, Errands</span>
+            </button>
+            <button class="core-cat-card" type="button" data-filter-core-cat="semi_skilled">
+              <span class="core-cat-emoji">🛵</span>
+              <span class="core-cat-title">Semi-Skilled</span>
+              <span class="core-cat-desc">Makeup, Cafe, Bike Rider, Student Gigs</span>
+            </button>
+            <button class="core-cat-card" type="button" data-filter-core-cat="skilled">
+              <span class="core-cat-emoji">🔧</span>
+              <span class="core-cat-title">Skilled</span>
+              <span class="core-cat-desc">Electrician, Plumber, Carpenter, Repair</span>
+            </button>
+            <button class="core-cat-card" type="button" data-filter-core-cat="online_freelancing">
+              <span class="core-cat-emoji">💻</span>
+              <span class="core-cat-title">Online / Freelance</span>
+              <span class="core-cat-desc">Remote Design, Data Entry, Tutoring</span>
+            </button>
+          </div>
+
+          <div class="filter-chip-row" style="margin-top:12px;">
+            <button class="filter-chip active" type="button" data-filter-work-mode="">All Modes</button>
+            <button class="filter-chip" type="button" data-filter-work-mode="physical">📍 Physical / Local</button>
+            <button class="filter-chip" type="button" data-filter-work-mode="online">💻 Online / Remote</button>
+            <button class="filter-chip urgent" type="button" data-filter-instant>⚡ Instant Urgent Jobs</button>
+          </div>
+
+          <div class="filter-chip-row" style="margin-top:8px;">
+            <button class="filter-chip" type="button" data-filter-duration="hourly">⏱️ Hourly</button>
+            <button class="filter-chip" type="button" data-filter-duration="daily">☀️ Daily</button>
+            <button class="filter-chip" type="button" data-filter-duration="weekly">📅 Weekly</button>
+            <button class="filter-chip" type="button" data-filter-duration="monthly">🗓️ Monthly</button>
+            <button class="filter-chip" type="button" data-filter-engagement="part_time">Part-Time</button>
+            <button class="filter-chip" type="button" data-filter-engagement="full_time">Full-Time</button>
+            <button class="btn btn-outline btn-sm" type="button" data-reset-gig-filters>Reset Filters</button>
+          </div>
+
+          <div class="alert hidden" data-gig-search-feedback style="margin-top:12px;"></div>
+          <form data-gig-search-form style="margin-top:12px;">
+            <input type="hidden" name="coreCategory" value="">
+            <input type="hidden" name="workMode" value="">
+            <input type="hidden" name="durationTag" value="">
+            <input type="hidden" name="engagementType" value="">
+            <input type="hidden" name="isInstant" value="">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="gs-q">Search Keywords</label>
+                <input id="gs-q" name="q" type="text" placeholder="e.g. Makeup, Bike Delivery, Kitchen, Canva">
+              </div>
+              <div class="form-group">
+                <label for="gs-cat">Job Category</label>
+                <select id="gs-cat" name="categoryId">
+                  <option value="">All Categories</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row detailed-only">
+              <div class="form-group">
+                <label for="gs-loc">Location (City or Area)</label>
+                <input id="gs-loc" name="location" type="text" placeholder="e.g. Mumbai, Bengaluru, Remote">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="gs-min-wage">Min Wage (₹)</label>
+                  <input id="gs-min-wage" name="minWage" type="number" min="0" placeholder="500">
+                </div>
+                <div class="form-group">
+                  <label for="gs-max-wage">Max Wage (₹)</label>
+                  <input id="gs-max-wage" name="maxWage" type="number" min="0" placeholder="2000">
+                </div>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-worker" type="submit">🔍 Search Gigs</button>
+              <button class="btn btn-primary" type="button" data-load-matched-gigs>✨ Best Match for My Skills</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Available Gigs</h3>
+            <div class="item-list" data-available-gigs-list>
+              <p>Loading open gigs...</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Gig Details &amp; Apply</h3>
+            <div data-gig-detail-panel>
+              <p>Click "View &amp; Apply" on any gig to see full details, employer Star &amp; Return Rating, and apply.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. Wage Negotiations ("Wage Talks") Tab -->
+      <div class="hidden stack-gap" data-tab-panel="negotiations">
+        <div class="alert alert-info">
+          <strong>🤝 What is Wage Talks?</strong> Want slightly higher daily or hourly pay before accepting work? Send your expected wage here — once the employer accepts, that rate is locked safely in Escrow!
+        </div>
+        <div class="card">
+          <h3>Start a Wage Request</h3>
+          <div class="alert hidden" data-worker-neg-feedback></div>
+          <form data-worker-start-neg-form>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="wn-gig">Select Gig</label>
+                <select id="wn-gig" name="gigId" required>
+                  <option value="">Choose an open gig</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="wn-amount">Requested Wage (₹)</label>
+                <input id="wn-amount" name="requestedAmount" type="number" min="1" step="10" placeholder="850" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="wn-msg">Note to Employer (Optional)</label>
+              <input id="wn-msg" name="message" type="text" placeholder="e.g. Includes night travel or specialized tools">
+            </div>
+            <button class="btn btn-worker" type="submit">Submit Wage Request</button>
+          </form>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>My Negotiations</h3>
+            <div class="item-list" data-worker-negs-list>
+              <p>No negotiations yet.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Negotiation History &amp; Offers</h3>
+            <div data-worker-neg-detail>
+              <p>Select a negotiation to view offer history, accept or reject counteroffers, or submit a new request.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Finalized Wage Agreements</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Gig</th>
+                  <th>Employer</th>
+                  <th>Final Agreed Wage</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody data-worker-agreements-body>
+                <tr><td colspan="4">No finalized wage agreements yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. Messages Tab -->
+      <div class="hidden stack-gap" data-tab-panel="messages">
+        <div class="stack-gap" data-chat-root></div>
+      </div>
+
+      <!-- 10B. Worker Vlog & Two-Way Ratings (Star Rating + Return Rating) Tab -->
+      <div class="hidden stack-gap" data-tab-panel="vlogs">
+        <!-- Worker & Employer Ratings Summary + Post-Work Review Form -->
+        <div class="card">
+          <h3 style="margin:0;">⭐ My Ratings After Work (Worker &amp; Employer)</h3>
+          <p style="margin:4px 0 0;">Both Workers and Employers rate each other after work ends using <strong>Star Rating (1–5 ★)</strong> &amp; <strong>Return Rating (Would Work Again)</strong>.</p>
+          <div class="rating-summary-grid" style="margin-top:10px;">
+            <div class="rating-box">
+              <small>My Star Rating</small>
+              <div class="stat-value" data-my-avg-stars>⭐ 0.0</div>
+              <small data-my-reviews-count>0 reviews received</small>
+            </div>
+            <div class="rating-box return-box">
+              <small>My Return Rating</small>
+              <div class="stat-value" data-my-return-score>🔁 0%</div>
+              <small data-my-return-sub>Would work together again (0/5)</small>
+            </div>
+            <div class="rating-box">
+              <small>Employer Reviews Given</small>
+              <div class="stat-value" data-my-given-count>0</div>
+              <small>Ratings submitted by me</small>
+            </div>
+          </div>
+
+          <!-- Post-Work Rating Form -->
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+            <h4 style="margin:0 0 8px;">📝 Rate Employer After Finished Shift</h4>
+            <div class="alert hidden" data-rating-feedback></div>
+            <form data-submit-rating-form>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="rate-gig-select">Hired / Completed Gig &amp; Employer</label>
+                  <select id="rate-gig-select" name="gigId">
+                    <option value="">No hired or completed shifts yet</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="rate-would-return">Would you work with this employer again? (Return Rating)</label>
+                  <select id="rate-would-return" name="wouldReturn">
+                    <option value="1">👍 Yes — Would Work Again (Return Rating 5/5)</option>
+                    <option value="0">👎 No — Prefer Another Employer (Return Rating 2/5)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Star Rating (1–5 ★)</label>
+                  <input type="hidden" name="starRating" value="5" data-star-rating-input>
+                  <div class="star-btn-row" data-star-picker>
+                    <button class="star-pick-btn" type="button" data-pick-star="1">1★</button>
+                    <button class="star-pick-btn" type="button" data-pick-star="2">2★</button>
+                    <button class="star-pick-btn" type="button" data-pick-star="3">3★</button>
+                    <button class="star-pick-btn" type="button" data-pick-star="4">4★</button>
+                    <button class="star-pick-btn active" type="button" data-pick-star="5">5★</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Return Score (1–5 🔁)</label>
+                  <input type="hidden" name="returnRating" value="5" data-return-rating-input>
+                  <div class="star-btn-row" data-return-picker>
+                    <button class="star-pick-btn" type="button" data-pick-return="1">1</button>
+                    <button class="star-pick-btn" type="button" data-pick-return="2">2</button>
+                    <button class="star-pick-btn" type="button" data-pick-return="3">3</button>
+                    <button class="star-pick-btn" type="button" data-pick-return="4">4</button>
+                    <button class="star-pick-btn active" type="button" data-pick-return="5">5</button>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="rate-review-text">Short Comment (Optional)</label>
+                <input id="rate-review-text" name="reviewText" type="text" placeholder="e.g. Paid on time, friendly cafe manager!">
+              </div>
+              <button class="btn btn-worker btn-sm" type="submit">Save Star &amp; Return Rating</button>
+            </form>
+          </div>
+
+          <div class="grid-2" style="margin-top:12px;">
+            <div>
+              <h4 style="margin:0 0 6px;">Ratings Received From Employers</h4>
+              <div class="item-list" data-received-ratings-list>
+                <small>No employer ratings received yet.</small>
+              </div>
+            </div>
+            <div>
+              <h4 style="margin:0 0 6px;">Ratings I Gave to Employers</h4>
+              <div class="item-list" data-given-ratings-list>
+                <small>No ratings given yet.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Worker-Focused Vlog & Status Feed -->
+        <div class="stack-gap" data-vlog-root></div>
+      </div>
+
+      <!-- 11. Account Settings -->
+      <div class="hidden" data-tab-panel="settings">
+        <div class="card">
+          <h3>Account Credentials &amp; Password</h3>
+          <form data-profile-form>
+            <div class="alert hidden" data-profile-feedback></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="wp-fullname">Full Name</label>
+                <input id="wp-fullname" name="fullName" type="text" required>
+              </div>
+              <div class="form-group">
+                <label for="wp-phone">Mobile Number</label>
+                <input id="wp-phone" name="phone" type="tel">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="wp-skill">Primary Skill</label>
+                <input id="wp-skill" name="primarySkill" type="text">
+              </div>
+              <div class="form-group">
+                <label for="wp-city">City</label>
+                <input id="wp-city" name="city" type="text">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="wp-cur-pw">Current Password (only to change)</label>
+                <input id="wp-cur-pw" name="currentPassword" type="password">
+              </div>
+              <div class="form-group">
+                <label for="wp-new-pw">New Password</label>
+                <input id="wp-new-pw" name="newPassword" type="password" placeholder="Min. 6 characters">
+              </div>
+            </div>
+            <button class="btn btn-worker" type="submit">Update Account Settings</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating WorkBridge Saathi Chatbot Launcher & Drawer -->
+  <div class="wb-chatbot-drawer hidden" data-worker-chatbot-drawer-wrap>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <strong>🤖 WorkBridge Saathi Assistant</strong>
+      <button class="btn btn-outline btn-sm" type="button" data-close-chatbot-drawer style="padding:3px 9px;">✕</button>
+    </div>
+    <div data-worker-chatbot-drawer></div>
+  </div>
+  <button class="wb-chatbot-fab" type="button" data-worker-chatbot-fab>🤖 Help Chatbot</button>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; 2026 WorkBridge – Worker Application</span>
+        <span class="status-badge" data-backend-status>
+          <span class="status-dot"></span>
+          <span class="status-text">Checking server...</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+  <script src="/chatbot.js"></script>
+  <script src="/worker.js"></script>
+</body>
+</html>

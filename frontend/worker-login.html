@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Worker Login – WorkBridge</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/index.html">
+        <span class="brand-mark">WB</span>
+        <span>
+          WorkBridge
+          <span class="brand-tagline">Find Jobs. Hire Right.</span>
+        </span>
+      </a>
+
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="lang-switch-group" aria-label="Language toggle">
+          <button class="lang-btn active" type="button" data-lang-btn="en">EN</button>
+          <button class="lang-btn" type="button" data-lang-btn="hi">हिंदी</button>
+        </div>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Open menu" title="Menu">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>
+        </button>
+      </div>
+
+      <nav class="main-nav" data-nav-menu>
+        <ul class="nav-links">
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/about.html">About Us</a></li>
+          <li><a href="/contact.html">Contact Us</a></li>
+        </ul>
+        <div class="portal-pills">
+          <a class="pill pill-worker" href="/worker-login.html">Worker Portal</a>
+          <a class="pill pill-employer" href="/employer-login.html">Employer Portal</a>
+          <a class="pill pill-admin" href="/admin-login.html">Admin</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-section">
+    <div class="container auth-wrapper">
+      <div class="auth-card portal-card worker">
+        <span class="portal-badge badge-worker">Worker Section</span>
+        <h1 data-i18n="auth_worker_login_title">Worker Sign In</h1>
+        <p class="auth-subtitle">Sign in easily with Name &amp; Phone OTP or Email/Phone &amp; Password. For security, max 3 OTP attempts are allowed per mobile number.</p>
+
+        <div class="auth-mode-tabs">
+          <button class="auth-mode-btn active" type="button" data-auth-tab="otp" data-i18n="auth_otp_tab">📱 Name &amp; Phone OTP (Fast)</button>
+          <button class="auth-mode-btn" type="button" data-auth-tab="password" data-i18n="auth_pw_tab">🔑 Email / Phone &amp; Password</button>
+        </div>
+
+        <!-- Option 1: Name + Phone Number OTP Login -->
+        <form data-worker-otp-login-form data-auth-pane="otp">
+          <div class="alert hidden" data-form-feedback></div>
+
+          <div class="form-group">
+            <label for="wo-name" data-i18n="auth_full_name">Full Name (नाम)</label>
+            <input id="wo-name" name="fullName" type="text" placeholder="उदा. प्रतिक्षा / Enter your name" required>
+          </div>
+          <div class="form-group">
+            <label for="wo-phone" data-i18n="auth_phone">Mobile Number (फोन नंबर)</label>
+            <input id="wo-phone" name="phone" type="tel" placeholder="+91 9876543210" required>
+            <small style="color:var(--text-muted);">Security rule: Maximum 3 wrong OTP tries allowed per phone number.</small>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-line">
+              <input type="checkbox" name="termsAccepted" required>
+              <span data-i18n="auth_terms_agree">I agree to the WorkBridge Terms &amp; Conditions (genuine profile, honest QR attendance &amp; escrow rules).</span>
+            </label>
+            <button class="btn btn-outline btn-sm" type="button" data-toggle-terms style="margin-top:8px;" data-i18n="auth_terms_toggle">Read Terms &amp; Conditions</button>
+            <div class="terms-box hidden" data-terms-drawer>
+              <strong>WorkBridge Worker Terms &amp; Conditions:</strong>
+              <ul style="margin:6px 0 0;padding-left:18px;">
+                <li>Provide accurate Name, Mobile Number, KYC ID, and maximum 3 real skills.</li>
+                <li>Only scan employer Punch-In and Punch-Out QR codes honestly at the job site.</li>
+                <li>Escrow payouts unlock safely to your Wallet/UPI upon verified Punch-Out.</li>
+                <li>OTP verification is capped at <strong>3 attempts per phone number</strong> for account safety.</li>
+              </ul>
+            </div>
+          </div>
+
+          <button class="btn btn-worker btn-block" type="submit">Send OTP &amp; Sign In</button>
+        </form>
+
+        <!-- Option 2: Email/Phone + Password Login -->
+        <form class="hidden" data-login-role="worker" data-auth-pane="password">
+          <div class="alert hidden" data-form-feedback></div>
+
+          <div class="form-group">
+            <label for="worker-login-id">Mobile Number or Email (फोन या ईमेल)</label>
+            <input id="worker-login-id" name="identifier" type="text" placeholder="9876543210 or worker@example.com" required>
+          </div>
+          <div class="form-group">
+            <label for="worker-login-password">Password</label>
+            <input id="worker-login-password" name="password" type="password" placeholder="Enter your password" required>
+          </div>
+          <div class="form-group">
+            <label class="checkbox-line">
+              <input type="checkbox" name="termsAccepted" required>
+              <span data-i18n="auth_terms_agree">I agree to the WorkBridge Terms &amp; Conditions (genuine profile, honest QR attendance &amp; escrow rules).</span>
+            </label>
+            <button class="btn btn-outline btn-sm" type="button" data-toggle-terms style="margin-top:8px;" data-i18n="auth_terms_toggle">Read Terms &amp; Conditions</button>
+          </div>
+          <div class="form-inline-between">
+            <label class="checkbox-line">
+              <input type="checkbox" name="remember">
+              <span>Remember me</span>
+            </label>
+            <a href="/forgot-password.html">Forgot password?</a>
+          </div>
+
+          <button class="btn btn-worker btn-block" type="submit">Sign In as Worker</button>
+        </form>
+
+        <div class="otp-panel hidden" data-otp-container>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <h3 style="margin:0;">Verify Account OTP</h3>
+            <span class="status-chip chip-pending" data-otp-attempts-badge>Security: 3 / 3 OTP tries left</span>
+          </div>
+          <div class="dev-otp-box hidden" data-dev-otp></div>
+          <form data-otp-verify-form>
+            <div class="alert hidden" data-otp-feedback></div>
+            <input type="hidden" name="email" data-otp-email>
+            <input type="hidden" name="phone" data-otp-phone>
+            <input type="hidden" name="purpose" value="register" data-otp-purpose>
+            <div class="form-group">
+              <label for="worker-login-otp">6-Digit OTP</label>
+              <input id="worker-login-otp" name="otp" type="text" maxlength="6" placeholder="Enter 6-digit OTP" required>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-worker" type="submit">Verify &amp; Enter Dashboard</button>
+              <button class="btn btn-outline" type="button" data-otp-resend>Resend OTP</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="form-footer">
+          <span>New worker on WorkBridge? <a href="/worker-register.html">Create a Worker account</a></span>
+          <span>Hiring workers instead? <a href="/employer-login.html">Go to Employer Login</a></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; 2026 WorkBridge – Worker Portal</span>
+        <span class="status-badge" data-backend-status>
+          <span class="status-dot"></span>
+          <span class="status-text">Checking server...</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

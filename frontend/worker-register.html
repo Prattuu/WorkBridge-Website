@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Worker Registration – WorkBridge</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/index.html">
+        <span class="brand-mark">WB</span>
+        <span>
+          WorkBridge
+          <span class="brand-tagline">Find Jobs. Hire Right.</span>
+        </span>
+      </a>
+
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="lang-switch-group" aria-label="Language toggle">
+          <button class="lang-btn active" type="button" data-lang-btn="en">EN</button>
+          <button class="lang-btn" type="button" data-lang-btn="hi">हिंदी</button>
+        </div>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Open menu" title="Menu">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>
+        </button>
+      </div>
+
+      <nav class="main-nav" data-nav-menu>
+        <ul class="nav-links">
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/about.html">About Us</a></li>
+          <li><a href="/contact.html">Contact Us</a></li>
+        </ul>
+        <div class="portal-pills">
+          <a class="pill pill-worker" href="/worker-login.html">Worker Portal</a>
+          <a class="pill pill-employer" href="/employer-login.html">Employer Portal</a>
+          <a class="pill pill-admin" href="/admin-login.html">Admin</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-section">
+    <div class="container auth-wrapper">
+      <div class="auth-card portal-card worker">
+        <span class="portal-badge badge-worker">Worker Section</span>
+        <h1 data-i18n="auth_worker_reg_title">Worker Registration</h1>
+        <p class="auth-subtitle">Enter your Name &amp; Mobile Number to create your profile. Max 3 OTP verification tries are allowed per number.</p>
+
+        <form data-register-role="worker">
+          <div class="alert hidden" data-form-feedback></div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="worker-name" data-i18n="auth_full_name">Full Name (नाम)</label>
+              <input id="worker-name" name="fullName" type="text" placeholder="Your full name" required>
+            </div>
+            <div class="form-group">
+              <label for="worker-phone" data-i18n="auth_phone">Mobile Number (फोन नंबर)</label>
+              <input id="worker-phone" name="phone" type="tel" placeholder="+91 9876543210" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="worker-email">Email Address</label>
+            <input id="worker-email" name="email" type="email" placeholder="worker@example.com" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="worker-skill">Primary Skill / Trade</label>
+              <input id="worker-skill" name="primarySkill" type="text" placeholder="e.g. Makeup, Delivery, Helper" required>
+            </div>
+            <div class="form-group">
+              <label for="worker-city">City</label>
+              <input id="worker-city" name="city" type="text" placeholder="Your city" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="worker-password">Password</label>
+              <input id="worker-password" name="password" type="password" placeholder="Min. 6 characters" required>
+            </div>
+            <div class="form-group">
+              <label for="worker-confirm">Confirm Password</label>
+              <input id="worker-confirm" name="confirmPassword" type="password" placeholder="Repeat password" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="checkbox-line">
+              <input type="checkbox" name="termsAccepted" required>
+              <span data-i18n="auth_terms_agree">I agree to the WorkBridge Terms &amp; Conditions (genuine profile, honest QR attendance &amp; escrow rules).</span>
+            </label>
+            <button class="btn btn-outline btn-sm" type="button" data-toggle-terms style="margin-top:8px;" data-i18n="auth_terms_toggle">Read Terms &amp; Conditions</button>
+            <div class="terms-box hidden" data-terms-drawer>
+              <strong>WorkBridge Sign-Up Terms &amp; Conditions:</strong>
+              <ul style="margin:6px 0 0;padding-left:18px;">
+                <li>Your Name, Mobile Number, and Government ID KYC must belong to you.</li>
+                <li>Each worker profile can pin up to <strong>3 skills</strong> and verify with a <strong>30s–1 min</strong> work video.</li>
+                <li>Employers pre-pay into escrow; money unlocks cleanly after QR Punch-In and Punch-Out.</li>
+                <li>For account safety, OTP verification permits a strict maximum of <strong>3 tries per phone number</strong>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <button class="btn btn-worker btn-block" type="submit">Create Worker Account</button>
+        </form>
+
+        <div class="otp-panel hidden" data-otp-container>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <h3 style="margin:0;">OTP Verification</h3>
+            <span class="status-chip chip-pending" data-otp-attempts-badge>Security: 3 / 3 OTP tries left</span>
+          </div>
+          <div class="dev-otp-box hidden" data-dev-otp></div>
+          <form data-otp-verify-form>
+            <div class="alert hidden" data-otp-feedback></div>
+            <input type="hidden" name="email" data-otp-email>
+            <input type="hidden" name="phone" data-otp-phone>
+            <input type="hidden" name="purpose" value="register" data-otp-purpose>
+            <div class="form-group">
+              <label for="worker-reg-otp">Enter 6-Digit OTP</label>
+              <input id="worker-reg-otp" name="otp" type="text" maxlength="6" placeholder="123456" required>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-worker" type="submit">Verify OTP &amp; Continue</button>
+              <button class="btn btn-outline" type="button" data-otp-resend>Resend OTP</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="form-footer">
+          <span>Already registered as a worker? <a href="/worker-login.html">Sign in here</a></span>
+          <span>Registering as an employer? <a href="/employer-register.html">Employer Registration</a></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; 2026 WorkBridge – Worker Onboarding</span>
+        <span class="status-badge" data-backend-status>
+          <span class="status-dot"></span>
+          <span class="status-text">Checking server...</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

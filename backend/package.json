@@ -1,0 +1,20 @@
+{
+  "name": "workbridge-backend",
+  "version": "1.0.0",
+  "description": "WorkBridge - Find Jobs. Hire Right. (Express.js + MySQL backend)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test.js",
+    "backup": "node backup.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "multer": "^2.0.1",
+    "mysql2": "^3.12.0"
+  }
+}
