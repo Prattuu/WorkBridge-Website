@@ -57,6 +57,30 @@ function inferRequestedRole(req) {
   return null;
 }
 
+function shouldUseSecureCookies(req) {
+  if (process.env.COOKIE_SECURE === 'true') return true;
+  if (process.env.COOKIE_SECURE === 'false') return false;
+  const forwardedProto = String(req?.get?.('x-forwarded-proto') || '').split(',')[0].trim().toLowerCase();
+  const isHttps = Boolean(req?.secure || forwardedProto === 'https');
+  return process.env.NODE_ENV === 'production' && isHttps;
+}
+
+function extractAllSessionTokens(req) {
+  const tokens = [];
+  const authHeader = req?.headers?.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const bearer = authHeader.slice(7).trim();
+    if (bearer) tokens.push(bearer);
+  }
+  if (req?.cookies) {
+    Object.values(ROLE_SESSION_COOKIES).forEach((name) => {
+      if (req.cookies[name]) tokens.push(req.cookies[name]);
+    });
+    if (req.cookies[SESSION_COOKIE]) tokens.push(req.cookies[SESSION_COOKIE]);
+  }
+  return Array.from(new Set(tokens.filter(Boolean)));
+}
+
 function extractSessionToken(req) {
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith('Bearer ')) {
@@ -94,7 +118,7 @@ async function createUserSession(res, user, req, remember = false) {
   const cookieOpts = {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: shouldUseSecureCookies(req),
     maxAge: ttlHours * 60 * 60 * 1000,
     path: '/',
   };
@@ -932,4 +956,7 @@ module.exports = {
   requireRole,
   hashSha256,
   SESSION_COOKIE,
+  ROLE_SESSION_COOKIES,
+  extractAllSessionTokens,
+  shouldUseSecureCookies,
 };

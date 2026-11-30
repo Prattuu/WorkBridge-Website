@@ -1,23 +1,9 @@
-const path = require('node:path');
-const fs = require('node:fs');
-const crypto = require('node:crypto');
 const express = require('express');
-const multer = require('multer');
 const { pool } = require('./db');
 const { requireRole } = require('./authRoutes');
+const { createUploader, runOptionalUpload, persistUploadedFile } = require('./mediaStorage');
 
 const router = express.Router();
-
-const uploadsDir = path.join(__dirname, 'uploads');
-fs.mkdirSync(uploadsDir, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadsDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname || '').toLowerCase().replace(/[^.a-z0-9]/g, '');
-    cb(null, `${Date.now()}-${crypto.randomUUID()}${ext}`);
-  },
-});
 
 const CHAT_MIME_TYPES = new Set([
   'image/jpeg',
@@ -29,25 +15,14 @@ const CHAT_MIME_TYPES = new Set([
   'text/plain',
 ]);
 
-const uploadAttachment = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (!CHAT_MIME_TYPES.has(file.mimetype)) {
-      return cb(new Error('Unsupported attachment type. Allowed: JPG, PNG, WebP, PDF, DOC, DOCX, TXT.'));
-    }
-    return cb(null, true);
-  },
-}).single('attachment');
+const uploadAttachment = createUploader({
+  fieldName: 'attachment',
+  maxBytes: 5 * 1024 * 1024,
+  allowedMimes: CHAT_MIME_TYPES,
+  invalidMessage: 'Unsupported attachment type. Allowed: JPG, PNG, WebP, PDF, DOC, DOCX, TXT.',
+});
 
-function runOptionalUpload(req, res, next) {
-  const ct = String(req.headers['content-type'] || '');
-  if (!ct.includes('multipart/form-data')) return next();
-  uploadAttachment(req, res, (err) => {
-    if (err) return res.status(400).json({ ok: false, error: err.message || 'Attachment upload failed.' });
-    return next();
-  });
-}
+const runOptionalUploadMw = runOptionalUpload(uploadAttachment, 'Attachment upload failed.');
 
 function isUserOnline(lastSeenAt) {
   if (!lastSeenAt) return false;
@@ -340,7 +315,7 @@ router.get('/conversations/:id/messages', requireRole('worker', 'employer'), asy
 });
 
 // POST /api/chat/conversations/:id/messages (Send text and/or attachment)
-router.post('/conversations/:id/messages', requireRole('worker', 'employer'), runOptionalUpload, async (req, res, next) => {
+router.post('/conversations/:id/messages', requireRole('worker', 'employer'), runOptionalUploadMw, async (req, res, next) => {
   const conversationId = Number(req.params.id);
   const body = String(req.body?.body || '').trim();
 
@@ -371,6 +346,7 @@ router.post('/conversations/:id/messages', requireRole('worker', 'employer'), ru
       }
     }
 
+    const savedAttachment = req.file ? await persistUploadedFile(req.file, 'chat') : null;
     const msgType = req.file ? 'attachment' : 'text';
     conn = await pool.getConnection();
     await conn.beginTransaction();
@@ -382,9 +358,9 @@ router.post('/conversations/:id/messages', requireRole('worker', 'employer'), ru
     const messageId = msgRes.insertId;
 
     let attachmentRecord = null;
-    if (req.file) {
-      const fileUrl = `/uploads/${req.file.filename}`;
-      const fileName = String(req.file.originalname || req.file.filename).slice(0, 180);
+    if (req.file && savedAttachment) {
+      const fileUrl = savedAttachment.url;
+      const fileName = String(req.file.originalname || savedAttachment.filename).slice(0, 180);
       const [attRes] = await conn.query(
         'INSERT INTO message_attachments (message_id, file_name, file_path, mime_type, file_size) VALUES (?, ?, ?, ?, ?)',
         [messageId, fileName, fileUrl, req.file.mimetype, req.file.size]

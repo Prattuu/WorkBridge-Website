@@ -1464,7 +1464,8 @@ function renderEmpQrPreview(tok) {
     box.innerHTML = '<p>Select your Job &amp; Hired Worker on the left, then click <strong>Show Punch-In QR</strong> or <strong>Show Punch-Out QR</strong>.</p>';
     return;
   }
-  const svgMarkup = window.WorkBridge.renderQrSvg ? window.WorkBridge.renderQrSvg(tok.qr_payload || tok.token_code, 176) : '';
+  const serverQrSvg = typeof tok.qr_svg === 'string' && tok.qr_svg.trim().startsWith('<svg') ? tok.qr_svg : '';
+  const svgMarkup = serverQrSvg || (window.WorkBridge.renderQrSvg ? window.WorkBridge.renderQrSvg(tok.qr_payload || tok.token_code, 176) : '');
   const barcodeMarkup = window.WorkBridge.renderBarcodeSvg ? window.WorkBridge.renderBarcodeSvg(tok.token_code, 220, 48) : '';
   const chip = tok.token_status === 'active' || !tok.token_status ? 'chip-ok' : tok.token_status === 'used' ? 'chip-muted' : 'chip-danger';
   box.innerHTML = `

@@ -1,23 +1,9 @@
-const path = require('node:path');
-const fs = require('node:fs');
-const crypto = require('node:crypto');
 const express = require('express');
-const multer = require('multer');
 const { pool } = require('./db');
 const { requireRole } = require('./authRoutes');
+const { createUploader, runOptionalUpload, persistUploadedFile } = require('./mediaStorage');
 
 const router = express.Router();
-
-const uploadsDir = path.join(__dirname, 'uploads');
-fs.mkdirSync(uploadsDir, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadsDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname || '').toLowerCase().replace(/[^.a-z0-9]/g, '');
-    cb(null, `${Date.now()}-${crypto.randomUUID()}${ext}`);
-  },
-});
 
 const VLOG_MEDIA_MIMES = new Set([
   'image/jpeg',
@@ -29,25 +15,14 @@ const VLOG_MEDIA_MIMES = new Set([
   'video/ogg',
 ]);
 
-const uploadVlogMedia = multer({
-  storage,
-  limits: { fileSize: 25 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (!VLOG_MEDIA_MIMES.has(file.mimetype)) {
-      return cb(new Error('Only JPG, PNG, WebP images or MP4, WebM, MOV videos are allowed for Work Vlogs.'));
-    }
-    return cb(null, true);
-  },
-}).single('media');
+const uploadVlogMedia = createUploader({
+  fieldName: 'media',
+  maxBytes: 25 * 1024 * 1024,
+  allowedMimes: VLOG_MEDIA_MIMES,
+  invalidMessage: 'Only JPG, PNG, WebP images or MP4, WebM, MOV videos are allowed for Work Vlogs.',
+});
 
-function runOptionalMediaUpload(req, res, next) {
-  const ct = String(req.headers['content-type'] || '');
-  if (!ct.includes('multipart/form-data')) return next();
-  uploadVlogMedia(req, res, (err) => {
-    if (err) return res.status(400).json({ ok: false, error: err.message || 'Media upload failed.' });
-    return next();
-  });
-}
+const runOptionalMediaUpload = runOptionalUpload(uploadVlogMedia, 'Media upload failed.');
 
 // GET /api/vlogs/public (Public safe highlights for landing page / preview)
 router.get('/public', async (req, res, next) => {
@@ -173,7 +148,8 @@ router.post('/', requireRole('worker', 'employer', 'admin'), runOptionalMediaUpl
     let mediaPath = null;
     let mediaType = 'none';
     if (req.file) {
-      mediaPath = `/uploads/${req.file.filename}`;
+      const savedMedia = await persistUploadedFile(req.file, 'vlogs');
+      mediaPath = savedMedia.url;
       mediaType = req.file.mimetype.startsWith('video/') ? 'video' : 'image';
     }
 

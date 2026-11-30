@@ -82,13 +82,16 @@ function inspectFileBufferMagic(buffer) {
   };
 }
 
-async function tryFreeOcrSpace(filePath, originalName = 'aadhaar.jpg') {
+async function tryFreeOcrSpace(filePath, originalName = 'aadhaar.jpg', fileBuffer = null) {
   if (process.env.DISABLE_EXTERNAL_OCR === '1' || process.env.NODE_ENV === 'test') {
     return { attempted: false, text: '', source: 'disabled_in_test' };
   }
   const apiKey = process.env.OCR_SPACE_API_KEY || 'helloworld';
   try {
-    const fileBuf = await fs.promises.readFile(filePath);
+    const fileBuf = fileBuffer || (filePath ? await fs.promises.readFile(filePath) : Buffer.from(''));
+    if (!fileBuf.length) {
+      return { attempted: false, text: '', source: 'empty_buffer' };
+    }
     if (fileBuf.length > 1024 * 1024) {
       return { attempted: false, text: '', source: 'file_too_large_for_free_ocr' };
     }
@@ -166,6 +169,7 @@ async function verifyAadhaarWithAi({
   user,
   worker,
   filePath,
+  fileBuffer = null,
   originalName,
   submittedName,
   submittedAadhaar,
@@ -209,12 +213,15 @@ async function verifyAadhaarWithAi({
     };
   }
 
-  let fileBuf = null;
-  try {
-    fileBuf = await fs.promises.readFile(filePath);
-  } catch (err) {
-    fileBuf = Buffer.from('');
+  let fileBuf = fileBuffer || null;
+  if (!fileBuf && filePath) {
+    try {
+      fileBuf = await fs.promises.readFile(filePath);
+    } catch (err) {
+      fileBuf = Buffer.from('');
+    }
   }
+  if (!fileBuf) fileBuf = Buffer.from('');
   const bufInfo = inspectFileBufferMagic(fileBuf);
   if (!bufInfo.validFile) {
     return {
@@ -224,7 +231,7 @@ async function verifyAadhaarWithAi({
     };
   }
 
-  const apiOcr = await tryFreeOcrSpace(filePath, originalName);
+  const apiOcr = await tryFreeOcrSpace(filePath, originalName, fileBuf);
   const combinedOcr = [String(clientOcrText || ''), String(apiOcr.text || ''), String(bufInfo.embeddedText || '')]
     .filter(Boolean)
     .join('\n')

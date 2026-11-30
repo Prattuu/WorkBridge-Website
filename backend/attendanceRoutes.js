@@ -1,5 +1,6 @@
 const crypto = require('node:crypto');
 const express = require('express');
+const QRCode = require('qrcode');
 const { pool } = require('./db');
 const { requireRole, hashSha256 } = require('./authRoutes');
 const { syncShiftFromPunchIn, syncShiftFromPunchOut } = require('./shiftRoutes');
@@ -7,6 +8,19 @@ const paymentRoutes = require('./paymentRoutes');
 const { createNotification, checkAndTriggerCompletedShiftNotifications } = require('./notificationRoutes');
 
 const router = express.Router();
+
+async function generateQrSvg(payload) {
+  try {
+    return await QRCode.toString(String(payload || ''), {
+      type: 'svg',
+      margin: 2,
+      width: 196,
+      color: { dark: '#0f172a', light: '#ffffff' },
+    });
+  } catch (_) {
+    return null;
+  }
+}
 
 function extractTokenCode(rawInput) {
   const raw = String(rawInput || '').trim();
@@ -358,6 +372,9 @@ router.post('/qr/generate', requireRole('employer'), async (req, res, next) => {
       }).catch(() => {});
     }
 
+    const qrPayload = buildQrPayload(gig.id, actionType, tokenCode, targetWorker.worker_id);
+    const qrSvg = await generateQrSvg(qrPayload);
+
     res.status(201).json({
       ok: true,
       message: `Unique ${actionType.replace('_', '-')} QR generated for ${targetWorker.full_name} (${gig.title}).`,
@@ -373,7 +390,8 @@ router.post('/qr/generate', requireRole('employer'), async (req, res, next) => {
         escrow_verified: lockedPayment ? 1 : 0,
         action_type: actionType,
         token_code: tokenCode,
-        qr_payload: buildQrPayload(gig.id, actionType, tokenCode, targetWorker.worker_id),
+        qr_payload: qrPayload,
+        qr_svg: qrSvg,
         expires_at: expiresAt.toISOString(),
         is_revoked: 0,
         used_at: null,
@@ -821,22 +839,29 @@ router.get('/employer/records', requireRole('employer'), async (req, res, next) 
     const [allWorkers] = await pool.query('SELECT id, full_name FROM workers');
     const workerNameMap = new Map((allWorkers || []).map((w) => [Number(w.id), w.full_name]));
 
-    const enrichedTokens = tokens.map((t) => {
-      const expired = new Date(t.expires_at).getTime() <= now;
-      const tokenStatus = t.used_at
-        ? 'used'
-        : Number(t.is_revoked) === 1
-          ? 'revoked'
-          : expired
-            ? 'expired'
-            : 'active';
-      return {
-        ...t,
-        target_worker_name: t.target_worker_id ? workerNameMap.get(Number(t.target_worker_id)) || `Worker #${t.target_worker_id}` : null,
-        token_status: tokenStatus,
-        qr_payload: buildQrPayload(t.gig_id, t.action_type, t.token_code, t.target_worker_id || null),
-      };
-    });
+    const enrichedTokens = await Promise.all(
+      tokens.map(async (t) => {
+        const expired = new Date(t.expires_at).getTime() <= now;
+        const tokenStatus = t.used_at
+          ? 'used'
+          : Number(t.is_revoked) === 1
+            ? 'revoked'
+            : expired
+              ? 'expired'
+              : 'active';
+        const qrPayload = buildQrPayload(t.gig_id, t.action_type, t.token_code, t.target_worker_id || null);
+        const qrSvg = await generateQrSvg(qrPayload);
+        return {
+          ...t,
+          target_worker_name: t.target_worker_id
+            ? workerNameMap.get(Number(t.target_worker_id)) || `Worker #${t.target_worker_id}`
+            : null,
+          token_status: tokenStatus,
+          qr_payload: qrPayload,
+          qr_svg: qrSvg,
+        };
+      })
+    );
 
     res.json({
       ok: true,

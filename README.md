@@ -29,16 +29,16 @@ Each portal issues its own isolated HTTP-only session cookie (`wb_worker_session
 
 ## Tech Stack & Dependencies
 
-> **What we actually use:** Plain **HTML5 + CSS3 + Vanilla JavaScript** for the frontend (no React, no Python, no Docker) backed by an **Express.js (`backend/server.js`)** API server on Node.js and a **MySQL** database (`schema.sql`).
+> **What we actually use:** Plain **HTML5 + CSS3 + Vanilla JavaScript** for the frontend (no React, no Python) backed by an **Express.js (`backend/server.js`)** API server on Node.js, a **MySQL** database (`schema.sql`), optional **Amazon S3** storage for videos/KYC, and **Docker / Jenkins** support for AWS cloud deployment behind an ALB.
 
 | Layer | Technologies Used |
 | --- | --- |
-| **Frontend (3 Portals)** | Semantic **HTML5**, custom responsive **CSS3** ([style.css](frontend/style.css)), Modular Vanilla **ES6+ JavaScript** ([app.js](frontend/app.js), [chatbot.js](frontend/chatbot.js), [worker.js](frontend/worker.js), [employer.js](frontend/employer.js), [admin.js](frontend/admin.js)), WebRTC (`getUserMedia`), Web Audio API chimes, deterministic SVG QR & Barcode generators |
-| **Backend Server** | **Express.js** (`^4.21.2`) running via Node.js ([server.js](backend/server.js), [package.json](backend/package.json)) |
+| **Frontend (3 Portals)** | Semantic **HTML5**, custom responsive **CSS3** ([style.css](frontend/style.css)), Modular Vanilla **ES6+ JavaScript** ([app.js](frontend/app.js), [chatbot.js](frontend/chatbot.js), [worker.js](frontend/worker.js), [employer.js](frontend/employer.js), [admin.js](frontend/admin.js)), WebRTC (`getUserMedia`), Web Audio API chimes, QR & Barcode SVG rendering |
+| **Backend Server** | **Express.js** (`^4.21.2`) running via Node.js ([server.js](backend/server.js), [package.json](backend/package.json)), ALB `trust proxy` support, ISO QR generation (`qrcode`) |
 | **Database** | **MySQL** via **`mysql2`** (`^3.12.0`) connection pool ([schema.sql](backend/schema.sql) 59 tables + idempotent runtime migrations in [migrations.js](backend/migrations.js)) |
 | **Auth & Security** | **`bcryptjs`** (`^2.4.3`), **`cookie-parser`** (`^1.4.7`), SHA-256 session tokens, 3-attempt OTP rate-lock per phone number, Terms & Conditions enforcement, `X-Frame-Options` / `nosniff` security headers |
-| **File Uploads** | **`multer`** (`^2.0.1`) for profile photos, company logos, Aadhaar/business KYC docs, resumes, 30–60s skill videos, work vlogs, and chat attachments |
-| **Configuration & Ops** | **`dotenv`** (`^16.4.7`), **`mysqldump`** backup utility ([backup.js](backend/backup.js)), built-in **`node --test`** integration suite ([test.js](backend/test.js)) |
+| **File & Cloud Storage** | **`multer`** (`^2.0.1`) + [mediaStorage.js](backend/mediaStorage.js) supporting local disk or private **Amazon S3** (`@aws-sdk/client-s3`, pre-signed URLs) for photos, logos, Aadhaar KYC docs, resumes, 30–60s skill videos, vlogs & chat attachments |
+| **Cloud & CI/CD** | [Dockerfile](Dockerfile), [.dockerignore](.dockerignore), [docker-compose.yml](docker-compose.yml), [Jenkinsfile](Jenkinsfile), **`dotenv`** (`^16.4.7`), **`mysqldump`** backup utility ([backup.js](backend/backup.js)), **`node --test`** integration suite ([test.js](backend/test.js)) |
 | **Optional External APIs** | **Razorpay Checkout** (pre-paid escrow with built-in sandbox mode) & **OCR.space** free OCR API (optional with offline verification fallback) |
 
 ---
@@ -52,7 +52,8 @@ Each portal issues its own isolated HTTP-only session cookie (`wb_worker_session
 - **Public Pages & Shared Modules:** [index.html](frontend/index.html) · [about.html](frontend/about.html) · [contact.html](frontend/contact.html) · [forgot-password.html](frontend/forgot-password.html) · [style.css](frontend/style.css) · [app.js](frontend/app.js) · [chatbot.js](frontend/chatbot.js)
 
 ### 2. Backend Server, API Routes & MySQL ([`backend/`](backend/))
-- **Core Server & Database:** [server.js](backend/server.js) · [db.js](backend/db.js) · [schema.sql](backend/schema.sql) · [migrations.js](backend/migrations.js) · [package.json](backend/package.json) · [.env.example](backend/.env.example) · [.gitignore](.gitignore)
+- **Core Server, Storage & Database:** [server.js](backend/server.js) · [mediaStorage.js](backend/mediaStorage.js) · [db.js](backend/db.js) · [schema.sql](backend/schema.sql) · [migrations.js](backend/migrations.js) · [package.json](backend/package.json) · [.env.example](backend/.env.example) · [.gitignore](.gitignore)
+- **Cloud & CI/CD Deployment:** [Dockerfile](Dockerfile) · [.dockerignore](.dockerignore) · [docker-compose.yml](docker-compose.yml) · [Jenkinsfile](Jenkinsfile)
 - **Auth, KYC & Skills:** [authRoutes.js](backend/authRoutes.js) · [workerRoutes.js](backend/workerRoutes.js) · [kycRoutes.js](backend/kycRoutes.js) · [aadhaarVerifier.js](backend/aadhaarVerifier.js) · [skillExtractor.js](backend/skillExtractor.js)
 - **Jobs, Hiring & Attendance Shifts:** [employerRoutes.js](backend/employerRoutes.js) · [gigRoutes.js](backend/gigRoutes.js) · [negotiationRoutes.js](backend/negotiationRoutes.js) · [attendanceRoutes.js](backend/attendanceRoutes.js) · [shiftRoutes.js](backend/shiftRoutes.js)
 - **Escrow Payments, Chat, Vlogs & Admin:** [paymentRoutes.js](backend/paymentRoutes.js) · [chatRoutes.js](backend/chatRoutes.js) · [ratingRoutes.js](backend/ratingRoutes.js) · [vlogRoutes.js](backend/vlogRoutes.js) · [notificationRoutes.js](backend/notificationRoutes.js) · [adminRoutes.js](backend/adminRoutes.js)

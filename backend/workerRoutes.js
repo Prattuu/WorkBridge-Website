@@ -1,8 +1,4 @@
-const path = require('node:path');
-const fs = require('node:fs');
-const crypto = require('node:crypto');
 const express = require('express');
-const multer = require('multer');
 const { pool } = require('./db');
 const { requireRole } = require('./authRoutes');
 const { recordKycSubmission } = require('./kycRoutes');
@@ -10,6 +6,7 @@ const { extractSkillKeywords } = require('./skillExtractor');
 const { getRatingSummaryMap } = require('./ratingRoutes');
 const { verifyAadhaarWithAi } = require('./aadhaarVerifier');
 const { createNotification } = require('./notificationRoutes');
+const { createUploader, runUpload, persistUploadedFile, cleanupUploadedFile } = require('./mediaStorage');
 
 const MAX_WORKER_SKILLS = 3;
 const MIN_SKILL_VIDEO_SECONDS = 30;
@@ -17,17 +14,6 @@ const MAX_SKILL_VIDEO_SECONDS = 60;
 
 const router = express.Router();
 router.use(requireRole('worker'));
-
-const uploadsDir = path.join(__dirname, 'uploads');
-fs.mkdirSync(uploadsDir, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadsDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname || '').toLowerCase().replace(/[^.a-z0-9]/g, '');
-    cb(null, `${Date.now()}-${crypto.randomUUID()}${ext}`);
-  },
-});
 
 const IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const DOC_MIME_TYPES = new Set([
@@ -47,50 +33,27 @@ const VIDEO_MIME_TYPES = new Set([
   'video/x-m4v',
 ]);
 
-const uploadSkillVideo = multer({
-  storage,
-  limits: { fileSize: 40 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (!VIDEO_MIME_TYPES.has(file.mimetype)) {
-      return cb(new Error('Only MP4, WebM, MOV, or OGG video files are allowed for skill showcase videos.'));
-    }
-    return cb(null, true);
-  },
-}).single('video');
+const uploadSkillVideo = createUploader({
+  fieldName: 'video',
+  maxBytes: 40 * 1024 * 1024,
+  allowedMimes: VIDEO_MIME_TYPES,
+  invalidMessage: 'Only MP4, WebM, MOV, or OGG video files are allowed for skill showcase videos.',
+});
 
-const uploadPhoto = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (!IMAGE_MIME_TYPES.has(file.mimetype)) {
-      return cb(new Error('Only JPG, PNG, or WebP images are allowed for profile photos.'));
-    }
-    return cb(null, true);
-  },
-}).single('photo');
+const uploadPhoto = createUploader({
+  fieldName: 'photo',
+  maxBytes: 5 * 1024 * 1024,
+  allowedMimes: IMAGE_MIME_TYPES,
+  invalidMessage: 'Only JPG, PNG, or WebP images are allowed for profile photos.',
+});
 
 const uploadDocument = (fieldName) =>
-  multer({
-    storage,
-    limits: { fileSize: 5 * 1024 * 1024 },
-    fileFilter: (req, file, cb) => {
-      if (!DOC_MIME_TYPES.has(file.mimetype)) {
-        return cb(new Error('Only PDF, DOC, DOCX, JPG, PNG, or WebP files are allowed.'));
-      }
-      return cb(null, true);
-    },
-  }).single(fieldName);
-
-function runUpload(middleware) {
-  return (req, res, next) => {
-    middleware(req, res, (err) => {
-      if (err) {
-        return res.status(400).json({ ok: false, error: err.message || 'File upload failed.' });
-      }
-      return next();
-    });
-  };
-}
+  createUploader({
+    fieldName,
+    maxBytes: 5 * 1024 * 1024,
+    allowedMimes: DOC_MIME_TYPES,
+    invalidMessage: 'Only PDF, DOC, DOCX, JPG, PNG, or WebP files are allowed.',
+  });
 
 function maskDocumentNumber(raw) {
   const clean = String(raw || '').trim();
@@ -394,7 +357,8 @@ router.post('/upload/photo', runUpload(uploadPhoto), async (req, res, next) => {
       return res.status(400).json({ ok: false, error: 'Please select an image file.' });
     }
     const worker = await getWorkerContext(req.user.id);
-    const fileUrl = `/uploads/${req.file.filename}`;
+    const savedPhoto = await persistUploadedFile(req.file, 'photos');
+    const fileUrl = savedPhoto.url;
 
     await pool.query('UPDATE worker_profiles SET profile_photo_path = ? WHERE worker_id = ?', [fileUrl, worker.id]);
 
@@ -420,7 +384,8 @@ router.post('/upload/gov-id', runUpload(uploadDocument('document')), async (req,
     }
 
     const worker = await getWorkerContext(req.user.id);
-    const fileUrl = `/uploads/${req.file.filename}`;
+    const savedGovDoc = await persistUploadedFile(req.file, 'kyc-docs');
+    const fileUrl = savedGovDoc.url;
     const masked = maskDocumentNumber(documentNumber);
 
     const [result] = await pool.query(
@@ -478,6 +443,7 @@ router.post('/aadhaar/ai-verify', runUpload(uploadDocument('aadhaarCard')), asyn
       user: req.user,
       worker,
       filePath: req.file.path,
+      fileBuffer: req.file.buffer || null,
       originalName: req.file.originalname,
       submittedName: fullName || worker.full_name,
       submittedAadhaar: aadhaarNumber,
@@ -486,7 +452,7 @@ router.post('/aadhaar/ai-verify', runUpload(uploadDocument('aadhaarCard')), asyn
     });
 
     if (!aiResult.ok) {
-      fs.unlink(req.file.path, () => {});
+      cleanupUploadedFile(req.file);
       if (aiResult.fraudFlag) {
         await pool.query(
           'UPDATE kyc_submissions SET fraud_flag = 1, fraud_reason = ? WHERE user_id = ?',
@@ -500,7 +466,8 @@ router.post('/aadhaar/ai-verify', runUpload(uploadDocument('aadhaarCard')), asyn
       });
     }
 
-    const fileUrl = `/uploads/${req.file.filename}`;
+    const savedAadhaarDoc = await persistUploadedFile(req.file, 'kyc-docs');
+    const fileUrl = savedAadhaarDoc.url;
     const docStatus = aiResult.autoApproved ? 'approved' : 'pending';
     const docName = 'Aadhaar Card (AI KYC)';
 
@@ -603,7 +570,8 @@ router.post('/upload/resume', runUpload(uploadDocument('resume')), async (req, r
       return res.status(400).json({ ok: false, error: 'Please select a resume file.' });
     }
     const worker = await getWorkerContext(req.user.id);
-    const fileUrl = `/uploads/${req.file.filename}`;
+    const savedResume = await persistUploadedFile(req.file, 'resumes');
+    const fileUrl = savedResume.url;
     const docName = req.file.originalname ? String(req.file.originalname).slice(0, 140) : 'Worker Resume';
 
     await pool.query('UPDATE worker_profiles SET resume_path = ? WHERE worker_id = ?', [fileUrl, worker.id]);
@@ -963,7 +931,7 @@ router.post('/skill-video', runUpload(uploadSkillVideo), async (req, res, next) 
 
     const duration = Math.round(Number(durationSeconds));
     if (!Number.isFinite(duration) || duration < MIN_SKILL_VIDEO_SECONDS || duration > MAX_SKILL_VIDEO_SECONDS) {
-      fs.unlink(req.file.path, () => {});
+      cleanupUploadedFile(req.file);
       return res.status(400).json({
         ok: false,
         error: 'Skill video must be between 30 seconds and 60 seconds (1 minute) long.',
@@ -972,7 +940,8 @@ router.post('/skill-video', runUpload(uploadSkillVideo), async (req, res, next) 
 
     const cleanTitle = String(title || '').trim() || 'My Skill Showcase';
     const worker = await getWorkerContext(req.user.id);
-    const fileUrl = `/uploads/${req.file.filename}`;
+    const savedVideo = await persistUploadedFile(req.file, 'skill-videos');
+    const fileUrl = savedVideo.url;
 
     const extracted = extractSkillKeywords({
       title: cleanTitle,

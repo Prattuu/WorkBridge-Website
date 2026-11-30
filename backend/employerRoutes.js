@@ -1,14 +1,11 @@
-const path = require('node:path');
-const fs = require('node:fs');
-const crypto = require('node:crypto');
 const express = require('express');
-const multer = require('multer');
 const { pool } = require('./db');
 const { requireRole } = require('./authRoutes');
 const { recordKycSubmission } = require('./kycRoutes');
 const { CORE_CATEGORIES } = require('./skillExtractor');
 const { getRatingSummaryMap } = require('./ratingRoutes');
 const { createNotification } = require('./notificationRoutes');
+const { createUploader, runUpload, persistUploadedFile } = require('./mediaStorage');
 
 const CATEGORY_CORE_MAP = {
   1: 'semi_skilled',
@@ -73,17 +70,6 @@ function normalizeGigClassification(body = {}) {
 const router = express.Router();
 router.use(requireRole('employer'));
 
-const uploadsDir = path.join(__dirname, 'uploads');
-fs.mkdirSync(uploadsDir, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadsDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname || '').toLowerCase().replace(/[^.a-z0-9]/g, '');
-    cb(null, `${Date.now()}-${crypto.randomUUID()}${ext}`);
-  },
-});
-
 const IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const DOC_MIME_TYPES = new Set([
   'application/pdf',
@@ -94,38 +80,19 @@ const DOC_MIME_TYPES = new Set([
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ]);
 
-const uploadLogo = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (!IMAGE_MIME_TYPES.has(file.mimetype)) {
-      return cb(new Error('Only JPG, PNG, or WebP images are allowed for company logos.'));
-    }
-    return cb(null, true);
-  },
-}).single('logo');
+const uploadLogo = createUploader({
+  fieldName: 'logo',
+  maxBytes: 5 * 1024 * 1024,
+  allowedMimes: IMAGE_MIME_TYPES,
+  invalidMessage: 'Only JPG, PNG, or WebP images are allowed for company logos.',
+});
 
-const uploadBusinessDoc = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (!DOC_MIME_TYPES.has(file.mimetype)) {
-      return cb(new Error('Only PDF, DOC, DOCX, JPG, PNG, or WebP files are allowed.'));
-    }
-    return cb(null, true);
-  },
-}).single('document');
-
-function runUpload(middleware) {
-  return (req, res, next) => {
-    middleware(req, res, (err) => {
-      if (err) {
-        return res.status(400).json({ ok: false, error: err.message || 'File upload failed.' });
-      }
-      return next();
-    });
-  };
-}
+const uploadBusinessDoc = createUploader({
+  fieldName: 'document',
+  maxBytes: 5 * 1024 * 1024,
+  allowedMimes: DOC_MIME_TYPES,
+  invalidMessage: 'Only PDF, DOC, DOCX, JPG, PNG, or WebP files are allowed.',
+});
 
 function maskDocumentNumber(raw) {
   const clean = String(raw || '').trim();
@@ -420,7 +387,8 @@ router.post('/upload/logo', runUpload(uploadLogo), async (req, res, next) => {
       return res.status(400).json({ ok: false, error: 'Please select a company logo image.' });
     }
     const employer = await getEmployerContext(req.user.id);
-    const fileUrl = `/uploads/${req.file.filename}`;
+    const savedLogo = await persistUploadedFile(req.file, 'logos');
+    const fileUrl = savedLogo.url;
 
     await pool.query('UPDATE employer_profiles SET logo_path = ? WHERE employer_id = ?', [fileUrl, employer.id]);
 
@@ -452,7 +420,8 @@ router.post('/upload/document', runUpload(uploadBusinessDoc), async (req, res, n
       : 'business_registration';
 
     const employer = await getEmployerContext(req.user.id);
-    const fileUrl = `/uploads/${req.file.filename}`;
+    const savedBizDoc = await persistUploadedFile(req.file, 'kyc-docs');
+    const fileUrl = savedBizDoc.url;
     const masked = maskDocumentNumber(documentNumber);
 
     const [result] = await pool.query(

@@ -1,23 +1,9 @@
-const path = require('node:path');
-const fs = require('node:fs');
-const crypto = require('node:crypto');
 const express = require('express');
-const multer = require('multer');
 const { pool } = require('./db');
 const { requireRole } = require('./authRoutes');
+const { createUploader, runUpload, persistUploadedFile } = require('./mediaStorage');
 
 const router = express.Router();
-
-const uploadsDir = path.join(__dirname, 'uploads');
-fs.mkdirSync(uploadsDir, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadsDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname || '').toLowerCase().replace(/[^.a-z0-9]/g, '');
-    cb(null, `${Date.now()}-${crypto.randomUUID()}${ext}`);
-  },
-});
 
 const DOC_MIME_TYPES = new Set([
   'application/pdf',
@@ -28,25 +14,12 @@ const DOC_MIME_TYPES = new Set([
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ]);
 
-const uploadKycDoc = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (!DOC_MIME_TYPES.has(file.mimetype)) {
-      return cb(new Error('Only PDF, DOC, DOCX, JPG, PNG, or WebP files are allowed for KYC.'));
-    }
-    return cb(null, true);
-  },
-}).single('document');
-
-function runUpload(middleware) {
-  return (req, res, next) => {
-    middleware(req, res, (err) => {
-      if (err) return res.status(400).json({ ok: false, error: err.message || 'File upload failed.' });
-      return next();
-    });
-  };
-}
+const uploadKycDoc = createUploader({
+  fieldName: 'document',
+  maxBytes: 5 * 1024 * 1024,
+  allowedMimes: DOC_MIME_TYPES,
+  invalidMessage: 'Only PDF, DOC, DOCX, JPG, PNG, or WebP files are allowed for KYC.',
+});
 
 function maskDocumentNumber(raw) {
   const clean = String(raw || '').trim();
@@ -203,7 +176,8 @@ async function handleKycUpload(isResubmission, req, res, next) {
     const subjectType = req.user.role === 'worker' ? 'worker' : 'employer';
     const docType =
       documentType || (subjectType === 'worker' ? 'gov_id' : 'business_registration');
-    const fileUrl = `/uploads/${req.file.filename}`;
+    const savedDoc = await persistUploadedFile(req.file, 'kyc-docs');
+    const fileUrl = savedDoc.url;
     const masked = maskDocumentNumber(documentNumber);
 
     if (subjectType === 'worker') {
